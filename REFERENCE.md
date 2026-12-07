@@ -33,7 +33,7 @@ made of a [_Variable_] and a [_Value_].
 
 ```abnf
 file      = [BOM] *(line newline) [line]
-line      = empty-line / comment-line / definition [inline-comment]
+line      = empty-line / comment-line / definition-line
 
 BOM       = %xEF.BB.BF
 newline   = LF / CRLF
@@ -100,6 +100,10 @@ plain-char = %x00-08 / %x0B-0C / %x0E-1F / "!" / "#" / %x25-26
            / %x28-5B / %x5D-7F / non-ascii
 backslash  = %x5C
 ```
+
+Whitespace inside quotes is part of the value, including any leading or
+trailing whitespace. The source text of a [_Bare Value_] MUST NOT contain
+whitespace.
 
 #### Bare Value
 
@@ -218,7 +222,8 @@ All other assignments take the form `Variable=Value`, where
 is a literal `=`.
 
 ```abnf
-definition = variable ["=" value]
+definition-line = *WSP definition (*WSP / inline-comment)
+definition      = variable ["=" value]
 ```
 
 The following are illustrative, non-exhaustive examples of definitions:
@@ -251,23 +256,36 @@ line three"
 LITERAL='$FOO'
 ```
 
-There MUST be no interstitial whitespace in the `Variable=Value` production.
-For example, `Variable = Value` is not valid. However, implementations
-MAY choose to augment this behavior; see [_Extensions: Lax assignment_].
+Leading and trailing whitespace around a definition is ignored. For example:
+
+```shell
+# assigns "bar" to FOO despite leading whitespace
+    FOO=bar
+```
+
+In an assignment, `=` MUST immediately follow the variable. If a bare or
+quoted value is present, it MUST immediately follow `=`.
+
+However, implementations MAY choose to augment this behavior; see
+[_Extensions: Lax assignment_] for an acceptable extension.
 
 #### Comments on definitions
 
 A [_Definition_] may be followed by an inline [_Comment_].
 
-An inline comment MUST be separated from the [_Definition_]'s body by at least one space.
+The definition MUST be separated from the inline comment by at least
+one whitespace character.
 
 ```abnf
-inline-comment = 1*SP comment
+inline-comment = 1*WSP comment
 ```
 
 For example:
 
 ```shell
+# value: ""
+FOO= #foo
+
 # value: "foo"
 FOO=foo # comment
 
@@ -287,7 +305,7 @@ line two # comment
 line three"
 ```
 
-Observe that the intended inline comment is within the value.
+Observe that the intended inline comment is part of the value.
 
 ## Extensions
 
@@ -311,16 +329,20 @@ for an undefined variable instead of reporting a parse error.
 [_Extensions: Lax assignment_]: #lax-assignment
 
 When parsing an assignment within a [_Definition_], implementations MAY
-permit whitespace around the equals sign (`=`).
+permit any number of spaces or horizontal tabs on either side of `=`.
 
-For example, an implementation MAY choose to allow the following:
+If whitespace separates `=` from `#`, the `#` starts an inline comment even
+when this extension is enabled. For example, `FOO= #foo` still assigns the
+empty string, while `FOO=#foo` assigns `#foo`.
+
+With this extension, the following assignment is valid:
 
 ```shell
 # FOO has value 'foo'
 FOO = foo
 ```
 
-This whitespace does not have to be balanced, for example:
+This whitespace does not have to be balanced. For example:
 
 ```shell
 # FOO has value 'foo'
