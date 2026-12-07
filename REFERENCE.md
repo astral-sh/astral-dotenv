@@ -24,11 +24,8 @@ extended by [RFC 7405].
 
 A dotenv file is a valid UTF-8 file. A dotenv file MAY begin with a UTF-8 BOM.
 
-A dotenv file is a sequence of zero or more lines, each terminated by either a LF (`\n`) or a CRLF
-(`\r\n`) sequence.
-
-The final line in a dotenv file SHOULD end with a proper line terminator,
-but is not required to.
+A line terminator is either LF (`\n`) or CRLF (`\r\n`). Every line except
+the last MUST have a terminator. The final line SHOULD have a terminator.
 
 A dotenv file MUST NOT contain ASCII control characters (`CTL`), including
 NUL and DEL. The only exceptions are horizontal tabs where the grammar
@@ -37,12 +34,15 @@ permits `WSP` and LF or CRLF where it permits `newline`.
 This restriction applies to the source text. For example, a double-quoted
 value may contain the escape sequence `\a`, but a literal bell is a parse error.
 
-Every line in a dotenv file is either an [_Empty line_], a [_Comment_], or part of a [_Definition_]
-made of a [_Variable_] and a [_Value_].
+A dotenv file contains zero or more records. Each record is an [_Empty line_],
+a comment line, or a [_Definition_] with an optional inline [_Comment_].
+
+A record occupies one line unless a quoted [_Value_] spans multiple lines.
+A newline inside quotes ends a line but does not end the record.
 
 ```abnf
-file      = [BOM] *(line newline) [line]
-line      = empty-line / comment-line / definition-line
+file      = [BOM] *(record newline) [record]
+record    = empty-line / comment-line / definition-record
 
 BOM       = %xEF.BB.BF
 newline   = LF / CRLF
@@ -92,8 +92,8 @@ All other assignments take the form `Variable=Value`, where
 is a literal `=`.
 
 ```abnf
-definition-line = *WSP definition (*WSP / inline-comment)
-definition      = variable ["=" value]
+definition-record = *WSP definition (*WSP / inline-comment)
+definition        = variable ["=" value]
 ```
 
 Leading and trailing whitespace around a definition is ignored. For example:
