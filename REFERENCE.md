@@ -28,6 +28,13 @@ A dotenv file is a sequence of zero or more lines, each terminated by either a L
 The final line in a dotenv file SHOULD end with a proper line terminator,
 but is not required to.
 
+A dotenv file MUST NOT contain ASCII control characters (`CTL`), including
+NUL and DEL. The only exceptions are horizontal tabs where the grammar
+permits `WSP` and LF or CRLF where it permits `newline`.
+
+This restriction applies to the source text. For example, a double-quoted
+value may contain the escape sequence `\a`, but a literal bell is a parse error.
+
 Every line in a dotenv file is either an [_Empty line_], a [_Comment_], or part of a [_Definition_]
 made of a [_Variable_] and a [_Value_].
 
@@ -63,7 +70,7 @@ of it.
 ```abnf
 comment-line = *WSP comment
 comment      = "#" *line-char
-line-char    = bare-char / WSP / DQUOTE / "'" / "$"
+line-char    = WSP / VCHAR / non-ascii
 ```
 
 ### Variable
@@ -96,8 +103,7 @@ A value takes one of four forms:
 
 ```abnf
 value      = [bare-value / double-quoted-value / single-quoted-value]
-plain-char = %x00-08 / %x0B-0C / %x0E-1F / "!" / "#" / %x25-26
-           / %x28-5B / %x5D-7F / non-ascii
+plain-char = "!" / "#" / %x25-26 / %x28-5B / %x5D-7E / non-ascii
 backslash  = %x5C
 ```
 
