@@ -21,11 +21,24 @@ but is not required to.
 Every line in a dotenv file is either an [_Empty line_], a [_Comment_], or part of a [_Definition_]
 made of a [_Variable_] and a [_Value_].
 
+```abnf
+file      = [BOM] *(line newline) [line]
+line      = empty-line / comment-line / definition [inline-comment]
+
+BOM       = %xEF.BB.BF
+newline   = LF / CRLF
+non-ascii = UTF8-2 / UTF8-3 / UTF8-4  ; RFC 3629, Section 4
+```
+
 ### Empty line
 
 [_Empty line_]: #empty-line
 
 An empty line is a line that has no contents other than whitespace.
+
+```abnf
+empty-line = *WSP
+```
 
 ### Comment
 
@@ -36,6 +49,12 @@ A comment is a a start-of-comment character (`#`) followed by any comment text.
 A line containing nothing except a comment may have leading and trailing whitespace
  Any trailing whitespace is within the comment, while any leading whitespace is outside
  of it.
+
+```abnf
+comment-line = *WSP comment
+comment      = "#" *line-char
+line-char    = bare-char / WSP / DQUOTE / "'" / "$"
+```
 
 ### Variable
 
@@ -51,6 +70,10 @@ characters, and must start with an alphabetic or underscore character.
 That means that `foo`, `FOO`, `_FOO`, and `_FOO123` are valid variables, while
 `123` is not.
 
+```abnf
+variable = (ALPHA / "_") *(ALPHA / DIGIT / "_")
+```
+
 ### Value
 
 [_Value_]: #value
@@ -64,17 +87,38 @@ A value takes one of four forms:
 - A [_Double-quoted Value_]
 - A [_Single-quoted Value_]
 
+```abnf
+value     = [bare-value / double-quoted-value / single-quoted-value]
+reference = "$" (variable / "{" variable "}")
+```
+
 #### Bare Value
 
 [_Bare Value_]: #bare-value
+
+```abnf
+bare-value = 1*(reference / bare-char)
+bare-char  = %x00-08 / %x0B-0C / %x0E-1F / "!" / "#" / %x25-26 / %x28-7F
+           / non-ascii
+```
 
 #### Double-quoted Value
 
 [_Double-quoted Value_]: #double-quoted-value
 
+```abnf
+double-quoted-value = DQUOTE *(reference / newline / double-quoted-char) DQUOTE
+double-quoted-char  = bare-char / WSP / "'"
+```
+
 #### Single-quoted Value
 
 [_Single-quoted Value_]: #single-quoted-value
+
+```abnf
+single-quoted-value = "'" *(newline / single-quoted-char) "'"
+single-quoted-char  = bare-char / WSP / DQUOTE / "$"
+```
 
 ### Definition
 
@@ -91,6 +135,10 @@ FOO
 All other assignments take the form `Variable=Value`, where
 [_Variable_] and [_Value_] are their respective grammars and `=`
 is a literal `=`.
+
+```abnf
+definition = variable ["=" value]
+```
 
 The following are illustrative, non-exhaustive examples of definitions:
 
@@ -127,6 +175,10 @@ LITERAL='$FOO'
 A [_Definition_] may be followed by an inline [_Comment_].
 
 An inline comment MUST be separated from the [_Definition_]'s body by at least one space.
+
+```abnf
+inline-comment = 1*SP comment
+```
 
 For example:
 
