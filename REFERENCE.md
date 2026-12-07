@@ -111,6 +111,9 @@ Whitespace inside quotes is part of the value, including any leading or
 trailing whitespace. The source text of a [_Bare Value_] MUST NOT contain
 whitespace.
 
+Implementations MUST preserve each LF or CRLF sequence inside single or
+double quotes verbatim, including consecutive line breaks.
+
 #### Bare Value
 
 [_Bare Value_]: #bare-value
@@ -253,7 +256,7 @@ BAR_DASH_BAR="$BAR-$BAR"
 # BAR_CURLY_SQUARED has the value "barbar"
 BAR_CURLY_SQUARED="${BAR}${BAR}"
 
-# MULTILINE has the value "line one\nline two\nline three"
+# With LF line endings, MULTILINE has the value "line one\nline two\nline three"
 MULTILINE="line one
 line two
 line three"
@@ -330,7 +333,7 @@ FOO=#foo#foo# # comment
 Inline comments cannot appear within multi-line values. For example:
 
 ```shell
-# value: "line one\nline two # comment\nline three"
+# With LF line endings, MULTILINE has the value "line one\nline two # comment\nline three"
 MULTILINE="line one
 line two # comment
 line three"
