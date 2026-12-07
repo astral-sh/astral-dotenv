@@ -172,6 +172,11 @@ refer to the [_Variable_] `NAME`. In a [_Single-quoted Value_], `$` is literal.
 reference = "$" (variable / "{" variable "}")
 ```
 
+In the source text of a bare or double-quoted value, each `$` MUST begin a
+complete `reference`. For example, `$`, `${`, `${}`, and `${FOO` are parse errors
+even when the [undefined variables extension][_Extensions: Undefined variables_]
+is enabled.
+
 An unbraced reference consumes the longest valid variable name. For example,
 `$HOST_PORT` refers to `HOST_PORT`, while `${HOST}_PORT` appends `_PORT` to the
 value of `HOST`.
