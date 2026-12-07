@@ -16,8 +16,10 @@ FOO=bar
 
 These lines set the variable on the left-hand side (`FOO`) to the value on the right hand side (`bar`).
 
-See [REFERENCE.md] for a full grammar reference, including some of astral-dotenv's policy settings
-for common dotenv file variants.
+See [REFERENCE.md] for a full grammar reference, including some permissive extensions for common
+dotenv file variants.
+
+[REFERENCE.md]: ./REFERENCE.md
 
 ## Usage
 
