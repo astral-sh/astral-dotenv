@@ -48,11 +48,11 @@ empty-line = *WSP
 
 [_Comment_]: #comment
 
-A comment is a a start-of-comment character (`#`) followed by any comment text.
+A comment is a start-of-comment character (`#`) followed by any comment text.
 
-A line containing nothing except a comment may have leading and trailing whitespace
- Any trailing whitespace is within the comment, while any leading whitespace is outside
- of it.
+A line containing nothing except a comment may have leading and trailing whitespace.
+Any trailing whitespace is within the comment, while any leading whitespace is outside
+of it.
 
 ```abnf
 comment-line = *WSP comment
@@ -67,9 +67,6 @@ line-char    = bare-char / WSP / DQUOTE / "'" / "$"
 A variable is the left-hand side of a [_Definition_].
 
 A variable has the following pattern `[A-Za-z_][A-Za-z0-9_]*`.
-
-In other words, a variable is contains one or more alphanumeric or underscore
-characters, and must start with an alphabetic or underscore character.
 
 That means that `foo`, `FOO`, `_FOO`, and `_FOO123` are valid variables, while
 `123` is not.
@@ -199,7 +196,7 @@ implementations MAY choose to augment this behavior: see
 
 A definition defines a [_Variable_], potentially assigning a [_Value_] to it.
 
-The simplest definition defines a [_Value_] without any assignment:
+The simplest definition defines a [_Variable_] without any assignment:
 
 ```shell
 FOO
