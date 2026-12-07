@@ -275,6 +275,31 @@ quoted value is present, it MUST immediately follow `=`.
 However, implementations MAY choose to augment this behavior; see
 [_Extensions: Lax assignment_] for an acceptable extension.
 
+#### Redefinitions
+
+A [_Variable_] may be defined more than once. Definitions are processed in
+file order, i.e. from top to bottom, and the last definition of a variable
+determines its final value (including no value, if the definition
+lacks an assignment).
+
+A variable's value can refer to itself during redefinition. For example:
+
+```shell
+# FOO has value "first"
+FOO=first
+
+# FOO has value "first-second"
+FOO=$FOO-second
+
+# BAR has value "first-second"
+BAR=$FOO
+
+# FOO has no value
+FOO
+```
+
+A dotenv parser should produce two final definitions from this: `(FOO=<NONE>, BAR=first-second)`.
+
 #### Comments on definitions
 
 A [_Definition_] may be followed by an inline [_Comment_].
