@@ -18,7 +18,9 @@ extended by [RFC 7405].
 [RFC 5234]: https://www.rfc-editor.org/info/rfc5234/
 [RFC 7405]: https://www.rfc-editor.org/info/rfc7405/
 
-## File contents
+## Syntax
+
+### File contents
 
 A dotenv file is a valid UTF-8 file. A dotenv file MAY begin with a UTF-8 BOM.
 
@@ -73,6 +75,78 @@ comment      = "#" *line-char
 line-char    = WSP / VCHAR / non-ascii
 ```
 
+### Definition
+
+[_Definition_]: #definition
+
+A definition defines a [_Variable_], potentially assigning a [_Value_] to it.
+
+The simplest definition defines a [_Variable_] without any assignment:
+
+```shell
+FOO
+```
+
+All other assignments take the form `Variable=Value`, where
+[_Variable_] and [_Value_] are their respective grammars and `=`
+is a literal `=`.
+
+```abnf
+definition-line = *WSP definition (*WSP / inline-comment)
+definition      = variable ["=" value]
+```
+
+Leading and trailing whitespace around a definition is ignored. For example:
+
+```shell
+# assigns "bar" to FOO despite leading whitespace
+    FOO=bar
+```
+
+In an assignment, `=` MUST immediately follow the variable. If a bare or
+quoted value is present, it MUST immediately follow `=`.
+
+However, implementations MAY choose to augment this behavior; see
+[_Extensions: Lax assignment_] for an acceptable extension.
+
+#### Comments on definitions
+
+A [_Definition_] may be followed by an inline [_Comment_].
+
+The definition MUST be separated from the inline comment by at least
+one whitespace character.
+
+```abnf
+inline-comment = 1*WSP comment
+```
+
+For example:
+
+```shell
+# value: ""
+FOO= #foo
+
+# value: "foo"
+FOO=foo # comment
+
+# value: "#foo"
+FOO=#foo # comment
+
+# value: "#foo#foo#"
+FOO=#foo#foo# # comment
+```
+
+Inline comments cannot appear within multi-line values. For example:
+
+```shell
+# With LF line endings, MULTILINE has the value "line one\nline two # comment\nline three"
+MULTILINE="line one
+line two # comment
+line three"
+```
+
+Observe that the intended inline comment is part of the value.
+
 ### Variable
 
 [_Variable_]: #variable
@@ -107,12 +181,7 @@ plain-char = "!" / "#" / %x25-26 / %x28-5B / %x5D-7E / non-ascii
 backslash  = %x5C
 ```
 
-Whitespace inside quotes is part of the value, including any leading or
-trailing whitespace. The source text of a [_Bare Value_] MUST NOT contain
-whitespace.
-
-Implementations MUST preserve each LF or CRLF sequence inside single or
-double quotes verbatim, including consecutive line breaks.
+The source text of a [_Bare Value_] MUST NOT contain whitespace.
 
 #### Bare Value
 
@@ -168,15 +237,7 @@ double-escape = single-escape / backslash (DQUOTE / %s"a" / %s"b" / %s"f"
                                           / %s"n" / %s"r" / %s"t" / %s"v")
 ```
 
-Implementations MUST interpret escape sequences only once, in the source
-text of the value.
-
-For example, `"\\n"` produces a backslash followed by `n`.
-Backslashes introduced by [_Variable expansion_] are literal.
-
-#### Variable expansion
-
-[_Variable expansion_]: #variable-expansion
+#### Variable references
 
 In a [_Bare Value_] or a [_Double-quoted Value_], `$NAME` and `${NAME}` both
 refer to the [_Variable_] `NAME`. In a [_Single-quoted Value_], `$` is literal.
@@ -194,46 +255,28 @@ An unbraced reference consumes the longest valid variable name. For example,
 `$HOST_PORT` refers to `HOST_PORT`, while `${HOST}_PORT` appends `_PORT` to the
 value of `HOST`.
 
-Variable names are case-sensitive. Each reference expands to the value from
-the last [_Definition_] of that name earlier in the same file. Implementations
-MUST NOT expand the substituted text again.
+## Semantics
 
-In the following example, `MESSAGE` has the value `Hello, $NAME`.
+### Definition order
 
-```shell
-NAME=world
-LITERAL='$NAME'
-MESSAGE="Hello, $LITERAL"
-```
+A [_Variable_] may be defined more than once. Definitions are processed in
+file order, i.e. from top to bottom, and the last definition of a variable
+determines its final value (including no value, if the definition
+lacks an assignment).
 
-For expansion, a variable is undefined if it has no preceding definition or if
-its most recent definition has no assignment (`FOO`). A variable assigned the
-empty string (`FOO=`) expands to the empty string.
+### Value evaluation
 
-Referencing an undefined variable results in a parse error. However,
-implementations MAY choose to augment this behavior: see
-[_Extensions: Undefined variables_] for an acceptable extension.
+Whitespace inside quotes is part of the value, including any leading or
+trailing whitespace.
 
-### Definition
+Implementations MUST preserve each LF or CRLF sequence inside single or
+double quotes verbatim, including consecutive line breaks.
 
-[_Definition_]: #definition
+Implementations MUST interpret escape sequences only once, in the source
+text of the value.
 
-A definition defines a [_Variable_], potentially assigning a [_Value_] to it.
-
-The simplest definition defines a [_Variable_] without any assignment:
-
-```shell
-FOO
-```
-
-All other assignments take the form `Variable=Value`, where
-[_Variable_] and [_Value_] are their respective grammars and `=`
-is a literal `=`.
-
-```abnf
-definition-line = *WSP definition (*WSP / inline-comment)
-definition      = variable ["=" value]
-```
+For example, `"\\n"` produces a backslash followed by `n`.
+Backslashes introduced by [_Variable expansion_] are literal.
 
 The following are illustrative, non-exhaustive examples of definitions:
 
@@ -265,25 +308,31 @@ line three"
 LITERAL='$FOO'
 ```
 
-Leading and trailing whitespace around a definition is ignored. For example:
+### Variable expansion
+
+[_Variable expansion_]: #variable-expansion
+
+Variable names are case-sensitive. Each reference expands to the value from
+the last [_Definition_] of that name earlier in the same file. Implementations
+MUST NOT expand the substituted text again.
+
+In the following example, `MESSAGE` has the value `Hello, $NAME`.
 
 ```shell
-# assigns "bar" to FOO despite leading whitespace
-    FOO=bar
+NAME=world
+LITERAL='$NAME'
+MESSAGE="Hello, $LITERAL"
 ```
 
-In an assignment, `=` MUST immediately follow the variable. If a bare or
-quoted value is present, it MUST immediately follow `=`.
+For expansion, a variable is undefined if it has no preceding definition or if
+its most recent definition has no assignment (`FOO`). A variable assigned the
+empty string (`FOO=`) expands to the empty string.
 
-However, implementations MAY choose to augment this behavior; see
-[_Extensions: Lax assignment_] for an acceptable extension.
+Referencing an undefined variable results in a parse error. However,
+implementations MAY choose to augment this behavior: see
+[_Extensions: Undefined variables_] for an acceptable extension.
 
-#### Redefinitions
-
-A [_Variable_] may be defined more than once. Definitions are processed in
-file order, i.e. from top to bottom, and the last definition of a variable
-determines its final value (including no value, if the definition
-lacks an assignment).
+### Redefinitions
 
 A variable's value can refer to itself during redefinition. For example:
 
@@ -302,44 +351,6 @@ FOO
 ```
 
 A dotenv parser should produce two final definitions from this: `(FOO=<NONE>, BAR=first-second)`.
-
-#### Comments on definitions
-
-A [_Definition_] may be followed by an inline [_Comment_].
-
-The definition MUST be separated from the inline comment by at least
-one whitespace character.
-
-```abnf
-inline-comment = 1*WSP comment
-```
-
-For example:
-
-```shell
-# value: ""
-FOO= #foo
-
-# value: "foo"
-FOO=foo # comment
-
-# value: "#foo"
-FOO=#foo # comment
-
-# value: "#foo#foo#"
-FOO=#foo#foo# # comment
-```
-
-Inline comments cannot appear within multi-line values. For example:
-
-```shell
-# With LF line endings, MULTILINE has the value "line one\nline two # comment\nline three"
-MULTILINE="line one
-line two # comment
-line three"
-```
-
-Observe that the intended inline comment is part of the value.
 
 ## Extensions
 
