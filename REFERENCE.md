@@ -1,5 +1,9 @@
 # dotenv file format
 
+Version: 0.1
+
+Date: December 2026
+
 This specifies the dotenv file format as permitted by astral-dotenv.
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
@@ -88,7 +92,10 @@ A value takes one of four forms:
 - A [_Single-quoted Value_]
 
 ```abnf
-value = [bare-value / double-quoted-value / single-quoted-value]
+value      = [bare-value / double-quoted-value / single-quoted-value]
+plain-char = %x00-08 / %x0B-0C / %x0E-1F / "!" / "#" / %x25-26
+           / %x28-5B / %x5D-7F / non-ascii
+backslash  = %x5C
 ```
 
 #### Bare Value
@@ -97,8 +104,7 @@ value = [bare-value / double-quoted-value / single-quoted-value]
 
 ```abnf
 bare-value = 1*(reference / bare-char)
-bare-char  = %x00-08 / %x0B-0C / %x0E-1F / "!" / "#" / %x25-26 / %x28-7F
-           / non-ascii
+bare-char  = plain-char / backslash
 ```
 
 #### Double-quoted Value
@@ -107,7 +113,7 @@ bare-char  = %x00-08 / %x0B-0C / %x0E-1F / "!" / "#" / %x25-26 / %x28-7F
 
 ```abnf
 double-quoted-value = DQUOTE *(reference / newline / double-quoted-char) DQUOTE
-double-quoted-char  = bare-char / WSP / "'"
+double-quoted-char  = plain-char / WSP / "'" / double-escape
 ```
 
 #### Single-quoted Value
@@ -116,8 +122,41 @@ double-quoted-char  = bare-char / WSP / "'"
 
 ```abnf
 single-quoted-value = "'" *(newline / single-quoted-char) "'"
-single-quoted-char  = bare-char / WSP / DQUOTE / "$"
+single-quoted-char  = plain-char / WSP / DQUOTE / "$" / single-escape
 ```
+
+#### Escape sequences
+
+In a [_Bare Value_], a backslash is literal. In a quoted value, an incomplete
+escape sequence or one unsupported by that quote style results in a parse error.
+
+In both a [_Single-quoted Value_] and a [_Double-quoted Value_], `\\` represents
+a backslash and `\'` represents a single quote.
+
+A [_Double-quoted Value_] also supports the following escape sequences.
+
+| Escape | Character | Code point |
+| --- | --- | --- |
+| `\"` | Double quote | U+0022 |
+| `\a` | Bell | U+0007 |
+| `\b` | Backspace | U+0008 |
+| `\f` | Form feed | U+000C |
+| `\n` | Line feed | U+000A |
+| `\r` | Carriage return | U+000D |
+| `\t` | Horizontal tab | U+0009 |
+| `\v` | Vertical tab | U+000B |
+
+```abnf
+single-escape = backslash (backslash / "'")
+double-escape = single-escape / backslash (DQUOTE / %s"a" / %s"b" / %s"f"
+                                          / %s"n" / %s"r" / %s"t" / %s"v")
+```
+
+Implementations MUST interpret escape sequences only once, in the source
+text of the value.
+
+For example, `"\\n"` produces a backslash followed by `n`.
+Backslashes introduced by [_Variable expansion_] are literal.
 
 #### Variable expansion
 
@@ -204,6 +243,10 @@ line three"
 LITERAL='$FOO'
 ```
 
+There MUST be no interstitial whitespace in the `Variable=Value` production.
+For example, `Variable = Value` is not valid. However, implementations
+MAY choose to augment this behavior; see [_Extensions: Lax assignment_].
+
 #### Comments on definitions
 
 A [_Definition_] may be followed by an inline [_Comment_].
@@ -240,9 +283,38 @@ Observe that the intended inline comment is within the value.
 
 ## Extensions
 
+The following extensions to the baseline dotenv format are defined.
+
+Implementations SHOULD NOT enable these extensions by default; users
+SHOULD opt into them only when looser parsing is required (for example,
+when needed to consume dotenv inputs produced by more relaxed implementations).
+
+Use of extensions is NOT RECOMMENDED.
+
 ### Undefined variables
 
 [_Extensions: Undefined variables_]: #undefined-variables
 
 During [_Variable expansion_], implementations MAY substitute the empty string
 for an undefined variable instead of reporting a parse error.
+
+### Lax assignment
+
+[_Extensions: Lax assignment_]: #lax-assignment
+
+When parsing an assignment within a [_Definition_], implementations MAY
+permit whitespace around the equals sign (`=`).
+
+For example, an implementation MAY choose to allow the following:
+
+```shell
+# FOO has value 'foo'
+FOO = foo
+```
+
+This whitespace does not have to be balanced, for example:
+
+```shell
+# FOO has value 'foo'
+FOO= "foo"
+```
