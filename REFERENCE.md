@@ -62,7 +62,7 @@ line-char    = bare-char / WSP / DQUOTE / "'" / "$"
 
 A variable is the left-hand side of a [_Definition_].
 
-A variable has the following pattern `[A-Za-z_]][A-Za-z0-9_]*`.
+A variable has the following pattern `[A-Za-z_][A-Za-z0-9_]*`.
 
 In other words, a variable is contains one or more alphanumeric or underscore
 characters, and must start with an alphabetic or underscore character.
@@ -88,8 +88,7 @@ A value takes one of four forms:
 - A [_Single-quoted Value_]
 
 ```abnf
-value     = [bare-value / double-quoted-value / single-quoted-value]
-reference = "$" (variable / "{" variable "}")
+value = [bare-value / double-quoted-value / single-quoted-value]
 ```
 
 #### Bare Value
@@ -119,6 +118,41 @@ double-quoted-char  = bare-char / WSP / "'"
 single-quoted-value = "'" *(newline / single-quoted-char) "'"
 single-quoted-char  = bare-char / WSP / DQUOTE / "$"
 ```
+
+#### Variable expansion
+
+[_Variable expansion_]: #variable-expansion
+
+In a [_Bare Value_] or a [_Double-quoted Value_], `$NAME` and `${NAME}` both
+refer to the [_Variable_] `NAME`. In a [_Single-quoted Value_], `$` is literal.
+
+```abnf
+reference = "$" (variable / "{" variable "}")
+```
+
+An unbraced reference consumes the longest valid variable name. For example,
+`$HOST_PORT` refers to `HOST_PORT`, while `${HOST}_PORT` appends `_PORT` to the
+value of `HOST`.
+
+Variable names are case-sensitive. Each reference expands to the value from
+the last [_Definition_] of that name earlier in the same file. Implementations
+MUST NOT expand the substituted text again.
+
+In the following example, `MESSAGE` has the value `Hello, $NAME`.
+
+```shell
+NAME=world
+LITERAL='$NAME'
+MESSAGE="Hello, $LITERAL"
+```
+
+For expansion, a variable is undefined if it has no preceding definition or if
+its most recent definition has no assignment (`FOO`). A variable assigned the
+empty string (`FOO=`) expands to the empty string.
+
+Referencing an undefined variable results in a parse error. However,
+implementations MAY choose to augment this behavior: see
+[_Extensions: Undefined variables_] for an acceptable extension.
 
 ### Definition
 
@@ -153,13 +187,13 @@ FOO=
 BAR=bar
 
 # BAR_SQUARED has the value "barbar"
-BAR_SQUARED="$bar$bar"
+BAR_SQUARED="$BAR$BAR"
 
 # BAR_DASH_BAR has the value "bar-bar"
-BAR_DASH_BAR="$bar-$bar"
+BAR_DASH_BAR="$BAR-$BAR"
 
 # BAR_CURLY_SQUARED has the value "barbar"
-BAR_CURLY_SQUARED="${bar}${bar}"
+BAR_CURLY_SQUARED="${BAR}${BAR}"
 
 # MULTILINE has the value "line one\nline two\nline three"
 MULTILINE="line one
@@ -208,14 +242,7 @@ Observe that the intended inline comment is within the value.
 
 ### Undefined variables
 
-By default, referencing an undefined variable within a value results in a parse error.
-For example, the following is invalid because `BAR` is not defined yet, so `FOO` cannot
-reference `BAR`:
+[_Extensions: Undefined variables_]: #undefined-variables
 
-```shell
-FOO=foo$BAR
-BAR=bar
-```
-
-However, implementations MAY choose to allow this behavior by allowing
-undefined variables expand to the empty string instead.
+During [_Variable expansion_], implementations MAY substitute the empty string
+for an undefined variable instead of reporting a parse error.
