@@ -1,0 +1,53 @@
+# astral-dotenv
+
+astral-dotenv is a high-performance, conservative "dotenv" (i.e. "envfile" or  `.env`) parser.
+
+## What's a dotenv?
+
+"dotenv" refers to a family of un(-der)specified formats that are widely used during application
+development. For example, it's common for development teams to have `.env` or `dev.env` or similar
+file that contains one or more environment variables that the application expects as runtime state.
+
+A typical dotenv file resembles POSIX sh syntax, and has one or more lines that look like this:
+
+```shell
+FOO=bar
+```
+
+These lines set the variable on the left-hand side (`FOO`) to the value on the right hand side (`bar`).
+
+See [REFERENCE.md] for a full grammar reference, including some of astral-dotenv's policy settings
+for common dotenv file variants.
+
+## Usage
+
+Unlike some dotenv parsers, astral-dotenv does not provide a "one-shot" API for setting
+the current process's environment based on the input. Users must explicitly do this
+(see [caveats]) _or_ explicitly spawn a child process with the new environment.
+
+```rust
+use astral_dotenv;
+
+let env = astral_dotenv::parse(data, Default::default())?;
+
+for (key, value) in &env {
+    // `value` has been fully expanded.
+    print!("{key}={value}");
+}
+```
+
+See the API documentation for more usage examples, including non-default
+policy settings that can control the parser.
+
+### Caveats
+
+astral-dotenv never modifies the current process's environment, because doing so is [unsafe]
+on many platforms. Users are **strongly encouraged** to avoid doing so in their own code as well.
+
+[unsafe]: https://doc.rust-lang.org/std/env/fn.set_var.html#safety
+
+<div align="center">
+  <a target="_blank" href="https://astral.sh" style="background:none">
+    <img src="https://raw.githubusercontent.com/astral-sh/uv/main/assets/svg/Astral.svg" alt="Made by Astral">
+  </a>
+</div>
