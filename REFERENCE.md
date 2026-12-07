@@ -352,6 +352,16 @@ FOO
 
 A dotenv parser should produce two final definitions from this: `(FOO=<NONE>, BAR=first-second)`.
 
+## Parse errors
+
+An implementation MUST report a parse error if the input fails to match the
+grammar in [Syntax](#syntax) or violates the requirements in [Semantics](#semantics).
+An enabled [extension](#extensions) modifies these rules only as explicitly
+specified by that extension.
+
+Parsing is atomic. An implementation MUST NOT return any definitions from a
+file until it has successfully parsed the entire file.
+
 ## Extensions
 
 The following extensions to the baseline dotenv format are defined.
