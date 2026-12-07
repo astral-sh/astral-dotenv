@@ -10,7 +10,13 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this
 document are to be interpreted as described in [RFC 2119].
 
+The grammar in this document is normative and operates on UTF-8 octets.
+It uses Augmented Backus-Naur Form (ABNF) as defined in [RFC 5234] and
+extended by [RFC 7405].
+
 [RFC 2119]: https://www.rfc-editor.org/info/rfc2119/
+[RFC 5234]: https://www.rfc-editor.org/info/rfc5234/
+[RFC 7405]: https://www.rfc-editor.org/info/rfc7405/
 
 ## File contents
 
