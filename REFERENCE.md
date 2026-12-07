@@ -362,6 +362,23 @@ specified by that extension.
 Parsing is atomic. An implementation MUST NOT return any definitions from a
 file until it has successfully parsed the entire file.
 
+## Security
+
+### Resource limits
+
+Implementations MAY impose resource limits on parsing and evaluation.
+Exceeding any such limit MUST result in a parse error.
+
+What constitutes a reasonable limit is ultimately a domain-specific choice for
+each parser and its users. However, the following default limitations
+are RECOMMENDED:
+
+- A maximum of 1 MiB per evaluated value
+- A maximum of 8 MiB across all evaluated values, including those within superseded definitions
+
+Both limits are measured in bytes of UTF-8 text after escape processing and
+variable expansion.
+
 ## Extensions
 
 The following extensions to the baseline dotenv format are defined.
