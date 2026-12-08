@@ -32,9 +32,9 @@ use astral_dotenv;
 
 let env = astral_dotenv::parse(data, Default::default())?;
 
-for (key, value) in &env {
+for (var, value) in &env {
     // `value` has been fully expanded.
-    print!("{key}={value}");
+    print!("{var}={value}");
 }
 ```
 
