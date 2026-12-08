@@ -1,0 +1,14 @@
++++
+description = """
+An invalid (non-UTF-8) input is rejected.
+
+The input in this case is a single
+definition like `FOO='bar\x80'`,
+where `\x80` is a literal ASCII hex 80.
+"""
+
+base64 = true
+expected = "FAILURE"
++++
+
+Rk9PPWJhcoAK

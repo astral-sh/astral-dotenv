@@ -34,6 +34,12 @@ For example, this is what a testcase might look like:
 
 ```text
 +++
+description = """
+Ensures that multi-line double-quoted strings preserve their internal newline.
+"""
+
+base64 = true
+
 [expected]
 FOO = "foo"
 NEWLINE = "new\nline"
@@ -45,3 +51,7 @@ line"
 ```
 
 To record a failure instead, use a scalar `expected = "FAILURE"`.
+
+Some testcases can't be represented as valid UTF-8. In that case, the testcase
+should indicate `base64 = true` and provide its contents as a single base64
+encoded blob.
