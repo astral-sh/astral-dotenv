@@ -1,0 +1,12 @@
++++
+description = "Bare values preserve punctuation, backslashes and non-ASCII text. A backslash cannot continue a line."
+
+[expected]
+PUNCT = "!#%&()*+,-./:;<=>?@[\\]^_`{|}~"
+PATH = "C:\\new\\"
+TEXT = "a b﻿c"
++++
+
+PUNCT=!#%&()*+,-./:;<=>?@[\]^_`{|}~
+PATH=C:\new\
+TEXT=a b﻿c

@@ -1,0 +1,6 @@
++++
+description = "A reference must start with a valid name or an opening brace."
+expected = "FAILURE"
++++
+
+NAME="$9"

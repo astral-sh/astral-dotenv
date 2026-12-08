@@ -1,0 +1,8 @@
++++
+description = "An unassigned definition hides a previously assigned value during expansion."
+expected = "FAILURE"
++++
+
+A=ok
+A
+B="$A"

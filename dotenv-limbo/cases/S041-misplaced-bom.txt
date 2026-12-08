@@ -1,0 +1,7 @@
++++
+description = "A BOM cannot introduce a second record."
+base64 = true
+expected = "FAILURE"
++++
+
+QT1vawrvu79CPWJhZAo=

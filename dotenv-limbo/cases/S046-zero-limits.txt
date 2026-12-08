@@ -1,0 +1,14 @@
++++
+description = "Unassigned names and empty values consume no evaluated bytes."
+max_value_bytes = 0
+max_total_bytes = 0
+
+[expected]
+A = { unassigned = true }
+B = ""
+C = ""
++++
+
+A
+B=
+C=$B

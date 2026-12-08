@@ -1,0 +1,6 @@
++++
+description = "Braces must enclose a variable name."
+expected = "FAILURE"
++++
+
+NAME=${}

@@ -1,0 +1,22 @@
+[package]
+name = "astral-dotenv"
+version = "0.1.0"
+edition = "2024"
+description = "A conservative dotenv parser with variable expansion"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/astral-sh/astral-dotenv"
+
+[dependencies]
+indexmap = "2"
+memchr = "2"
+
+[dev-dependencies]
+base64 = "0.22"
+insta = "1"
+serde = { version = "1", features = ["derive"] }
+test-case = "3"
+toml = "1.1"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"

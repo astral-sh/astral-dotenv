@@ -1,0 +1,6 @@
++++
+description = "An assignment must start immediately after the name."
+expected = "FAILURE"
++++
+
+NAME =value

@@ -1,0 +1,8 @@
++++
+description = "A decoded escape can put the file over the total byte limit."
+max_total_bytes = 1
+expected = "FAILURE"
++++
+
+A=x
+B="\n"

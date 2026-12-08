@@ -1,0 +1,7 @@
++++
+description = "Allowing undefined variables does not permit spaces around the equals sign."
+extensions = ["undefined-variables"]
+expected = "FAILURE"
++++
+
+A = value

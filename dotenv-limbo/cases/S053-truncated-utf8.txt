@@ -1,0 +1,7 @@
++++
+description = "A file with a BOM and a multibyte value ends in an incomplete UTF-8 sequence."
+base64 = true
+expected = "FAILURE"
++++
+
+77u/QT3DqeKC

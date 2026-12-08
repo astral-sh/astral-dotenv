@@ -1,0 +1,7 @@
++++
+description = "A NUL byte cannot terminate or form part of a bare value."
+base64 = true
+expected = "FAILURE"
++++
+
+TkFNRT1iZWZvcmUAYWZ0ZXIK

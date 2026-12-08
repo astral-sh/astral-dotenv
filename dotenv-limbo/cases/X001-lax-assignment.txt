@@ -1,0 +1,15 @@
++++
+description = "Lax assignments allow independent spaces and tabs on either side of the equals sign."
+extensions = ["lax-assignment"]
+
+[expected]
+A = "one"
+B = "two"
+C = "one two"
+D = { unassigned = true }
++++
+
+A   =one
+B=	'two'
+C 	=  "$A $B"
+D	 # unassigned

@@ -1,0 +1,7 @@
++++
+description = "A standalone comment cannot contain a NUL byte."
+base64 = true
+expected = "FAILURE"
++++
+
+IyBoaWRkZW4AdGV4dAo=

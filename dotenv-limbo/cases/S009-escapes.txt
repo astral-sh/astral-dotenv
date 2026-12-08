@@ -1,0 +1,10 @@
++++
+description = "Each quote style decodes its supported escapes once and accepts the opposite quote literally."
+
+[expected]
+S = "\\'\"$${}"
+D = "\\'\"\u0007\b\f\n\r\t\u000b'\\n"
++++
+
+S='\\\'"$${}'
+D="\\\'\"\a\b\f\n\r\t\v'\\n"

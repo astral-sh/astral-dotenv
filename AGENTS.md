@@ -5,7 +5,7 @@
 - Parser errors should be span-aware, i.e. should show where the parse failed
   in line, column terms.
 
-- Runtime dependencies are limited to `memchr`.
+- Direct runtime dependencies are limited to `memchr` and `indexmap`.
 
 - All library and test code should be 100% safe Rust, with no use of `unsafe` whatsoever.
 

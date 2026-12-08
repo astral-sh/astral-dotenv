@@ -1,0 +1,7 @@
++++
+description = "A carriage return inside quotes must be followed by a line feed."
+base64 = true
+expected = "FAILURE"
++++
+
+QT0nYQ1iJwo=

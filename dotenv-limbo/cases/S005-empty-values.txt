@@ -1,0 +1,16 @@
++++
+description = "A name without an assignment differs from an assigned empty string. Empty strings expand normally."
+
+[expected]
+NONE = { unassigned = true }
+BARE = ""
+SINGLE = ""
+DOUBLE = ""
+JOIN = "xy"
++++
+
+NONE
+BARE=
+SINGLE=''
+DOUBLE=""
+JOIN="x${BARE}${SINGLE}${DOUBLE}y"

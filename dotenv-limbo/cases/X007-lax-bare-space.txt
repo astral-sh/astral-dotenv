@@ -1,0 +1,7 @@
++++
+description = "Lax assignment cannot introduce whitespace inside a bare value."
+extensions = ["lax-assignment"]
+expected = "FAILURE"
++++
+
+A = two words

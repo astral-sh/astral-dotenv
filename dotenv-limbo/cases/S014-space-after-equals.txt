@@ -1,0 +1,6 @@
++++
+description = "A nonempty value must start immediately after the equals sign."
+expected = "FAILURE"
++++
+
+NAME=	"value"

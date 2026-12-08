@@ -1,0 +1,7 @@
++++
+description = "A lone carriage return cannot separate records."
+base64 = true
+expected = "FAILURE"
++++
+
+QT1vaw1CPW5vCg==

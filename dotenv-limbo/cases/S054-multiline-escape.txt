@@ -1,0 +1,7 @@
++++
+description = "An invalid escape on the second line of a quoted value follows a CRLF and a multibyte character."
+base64 = true
+expected = "FAILURE"
++++
+
+QT0ib25lDQrDqVxxIgo=

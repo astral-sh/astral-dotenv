@@ -1,0 +1,6 @@
++++
+description = "An assignment requires a variable name."
+expected = "FAILURE"
++++
+
+=empty

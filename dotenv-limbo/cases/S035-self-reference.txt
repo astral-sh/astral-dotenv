@@ -1,0 +1,6 @@
++++
+description = "An initial self-reference has no preceding definition."
+expected = "FAILURE"
++++
+
+A=$A

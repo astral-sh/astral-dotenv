@@ -1,0 +1,15 @@
++++
+description = "A redefinition can read the previous value. Later definitions leave earlier expansions intact."
+
+[expected]
+A = { unassigned = true }
+B = "first-second"
+C = "last"
++++
+
+A=first
+A=$A-second
+B=$A
+A
+C
+C=last

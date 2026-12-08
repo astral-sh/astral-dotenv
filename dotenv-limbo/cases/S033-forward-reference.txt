@@ -1,0 +1,8 @@
++++
+description = "A later definition cannot supply a value to an earlier reference."
+expected = "FAILURE"
++++
+
+A=ok
+B=${C}
+C=later

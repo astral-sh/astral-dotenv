@@ -1,0 +1,7 @@
++++
+description = "The per-value limit counts UTF-8 bytes even in a literal value."
+max_value_bytes = 3
+expected = "FAILURE"
++++
+
+A=éé

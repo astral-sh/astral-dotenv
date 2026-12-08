@@ -1,0 +1,7 @@
++++
+description = "A braced reference cannot use shell parameter expansion operators."
+expected = "FAILURE"
++++
+
+A=ok
+B=${A:-fallback}

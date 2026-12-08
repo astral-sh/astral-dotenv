@@ -1,0 +1,6 @@
++++
+description = "A closing quote needs whitespace before a comment."
+expected = "FAILURE"
++++
+
+NAME="value"#comment

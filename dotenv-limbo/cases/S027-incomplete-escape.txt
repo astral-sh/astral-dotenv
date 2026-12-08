@@ -1,0 +1,6 @@
++++
+description = "A quoted value cannot end in an incomplete escape."
+expected = "FAILURE"
++++
+
+NAME="foo\

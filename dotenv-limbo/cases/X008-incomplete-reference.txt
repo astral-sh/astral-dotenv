@@ -1,0 +1,7 @@
++++
+description = "Substituting undefined variables still requires a name after an opening brace."
+extensions = ["undefined-variables"]
+expected = "FAILURE"
++++
+
+A=${

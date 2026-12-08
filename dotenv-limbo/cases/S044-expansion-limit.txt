@@ -1,0 +1,8 @@
++++
+description = "Repeated references can exceed the per-value limit."
+max_value_bytes = 3
+expected = "FAILURE"
++++
+
+A=ab
+B=$A$A

@@ -1,0 +1,7 @@
++++
+description = "A subsequent assignment cannot repair an undefined reference in a superseded value."
+expected = "FAILURE"
++++
+
+A=$MISSING
+A=ok

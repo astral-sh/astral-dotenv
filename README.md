@@ -28,13 +28,20 @@ the current process's environment based on the input. Users must explicitly do t
 (see [caveats]) _or_ explicitly spawn a child process with the new environment.
 
 ```rust
-use astral_dotenv;
+use astral_dotenv::{Value, parse};
 
-let env = astral_dotenv::parse(data, Default::default())?;
+fn main() -> Result<(), astral_dotenv::ParseError> {
+    let data = "HOST=localhost\nURL=https://$HOST\nTOKEN\nEMPTY=\n";
+    let env = parse(data, Default::default())?;
 
-for (var, value) in &env {
-    // `value` has been fully expanded.
-    print!("{var}={value}");
+    for (var, value) in &env {
+        match value {
+            Value::Assigned(value) => println!("{var}={value}"),
+            Value::Unassigned => println!("{var}"),
+        }
+    }
+
+    Ok(())
 }
 ```
 

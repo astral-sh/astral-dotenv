@@ -1,0 +1,12 @@
++++
+description = "Expansion does not reinterpret dollar signs, backslashes, quotes or whitespace in substituted text."
+
+[expected]
+LITERAL = "$NAME \"quoted\" \\n"
+BARE = "<$NAME \"quoted\" \\n>"
+QUOTED = "[<$NAME \"quoted\" \\n>]"
++++
+
+LITERAL='$NAME "quoted" \\n'
+BARE=<$LITERAL>
+QUOTED="[$BARE]"

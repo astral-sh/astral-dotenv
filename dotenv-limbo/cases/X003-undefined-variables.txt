@@ -1,0 +1,13 @@
++++
+description = "Missing and unassigned names expand to the empty string in bare and double-quoted values."
+extensions = ["undefined-variables"]
+
+[expected]
+A = { unassigned = true }
+B = ""
+C = "<>"
++++
+
+A
+B=$MISSING
+C="<${A}>$B"

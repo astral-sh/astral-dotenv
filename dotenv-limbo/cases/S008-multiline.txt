@@ -1,0 +1,10 @@
++++
+description = "Both quote styles preserve consecutive line breaks, horizontal whitespace and apparent comments."
+base64 = true
+
+[expected]
+S = " \tx\r\n\n# y\r\n "
+D = "\t\n\r\n# z\n "
++++
+
+Uz0nIAl4DQoKIyB5DQogJw0KRD0iCQoNCiMgegogIiAjIGVuZAo=

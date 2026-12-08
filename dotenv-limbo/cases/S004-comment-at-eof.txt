@@ -1,0 +1,8 @@
++++
+description = "A comment at the end of the file needs no line terminator."
+
+[expected]
++++
+
+#
+  # no more records

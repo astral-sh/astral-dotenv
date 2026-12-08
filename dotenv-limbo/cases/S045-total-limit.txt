@@ -1,0 +1,9 @@
++++
+description = "The total includes superseded values and substitutions."
+max_total_bytes = 3
+expected = "FAILURE"
++++
+
+A=ab
+A=c
+B=$A

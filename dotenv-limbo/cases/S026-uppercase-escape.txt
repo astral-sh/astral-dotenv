@@ -1,0 +1,6 @@
++++
+description = "Escape letters are case-sensitive."
+expected = "FAILURE"
++++
+
+NAME="\N"

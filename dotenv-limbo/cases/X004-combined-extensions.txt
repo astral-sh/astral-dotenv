@@ -1,0 +1,10 @@
++++
+description = "Lax assignment and substitution of undefined variables can be enabled together."
+extensions = ["lax-assignment", "undefined-variables"]
+
+[expected]
+A = "-first/"
++++
+
+A = $A-first
+A = "$A/${B}"

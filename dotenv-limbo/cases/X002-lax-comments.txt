@@ -1,0 +1,15 @@
++++
+description = "Whitespace after the equals sign still distinguishes a comment from a literal hash sign."
+extensions = ["lax-assignment"]
+
+[expected]
+A = ""
+B = "#literal"
+C = ""
+D = ""
++++
+
+A = # empty
+B =#literal
+C=	# also empty
+D  =

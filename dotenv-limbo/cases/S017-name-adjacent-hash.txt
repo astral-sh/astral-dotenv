@@ -1,0 +1,6 @@
++++
+description = "An unassigned name needs whitespace before a comment."
+expected = "FAILURE"
++++
+
+NAME#comment

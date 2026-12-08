@@ -1,0 +1,6 @@
++++
+description = "A bare dollar sign at the end of the file needs a name."
+expected = "FAILURE"
++++
+
+NAME=$

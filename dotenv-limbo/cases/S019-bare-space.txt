@@ -1,0 +1,6 @@
++++
+description = "A backslash cannot escape a space in a bare value."
+expected = "FAILURE"
++++
+
+NAME=two\ words
