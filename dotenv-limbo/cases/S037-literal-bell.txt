@@ -1,0 +1,7 @@
++++
+description = "A literal bell is forbidden even in a double-quoted value."
+base64 = true
+expected = "FAILURE"
++++
+
+TkFNRT0ieAd5Igo=

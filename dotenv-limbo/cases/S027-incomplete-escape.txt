@@ -1,0 +1,6 @@
++++
+description = "The file ends immediately after a backslash inside double quotes."
+expected = "FAILURE"
++++
+
+NAME="foo\

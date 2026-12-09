@@ -1,0 +1,2 @@
+# The conformance harness reads the body verbatim, including blank lines at EOF.
+dotenv-limbo/cases/*.txt text eol=lf whitespace=-blank-at-eof

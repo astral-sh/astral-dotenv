@@ -1,0 +1,6 @@
++++
+description = "A single-quoted value must have a closing quote."
+expected = "FAILURE"
++++
+
+NAME='foo

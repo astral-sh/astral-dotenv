@@ -1,0 +1,7 @@
++++
+description = "The file ends with `0xE2 0x82`, the first two bytes of a three-byte UTF-8 sequence."
+base64 = true
+expected = "FAILURE"
++++
+
+77u/QT3DqeKC

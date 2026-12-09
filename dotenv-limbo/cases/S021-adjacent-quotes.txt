@@ -1,0 +1,6 @@
++++
+description = "Quoted values cannot be concatenated."
+expected = "FAILURE"
++++
+
+NAME='foo'"bar"

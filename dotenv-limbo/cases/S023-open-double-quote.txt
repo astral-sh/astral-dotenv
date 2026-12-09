@@ -1,0 +1,8 @@
++++
+description = "The multiline value of `B` has no closing double quote."
+expected = "FAILURE"
++++
+
+A=ok
+B="unfinished
+still open

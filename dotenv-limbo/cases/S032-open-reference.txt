@@ -1,0 +1,7 @@
++++
+description = "A braced reference needs its closing brace even when the name is defined."
+expected = "FAILURE"
++++
+
+A=1
+B=${A

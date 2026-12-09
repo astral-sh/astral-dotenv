@@ -1,0 +1,6 @@
++++
+description = "An empty file defines no variables."
+
+[expected]
++++
+

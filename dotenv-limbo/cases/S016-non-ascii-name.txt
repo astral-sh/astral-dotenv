@@ -1,0 +1,6 @@
++++
+description = "A variable name cannot contain a non-ASCII letter."
+expected = "FAILURE"
++++
+
+CAFÉ=au-lait

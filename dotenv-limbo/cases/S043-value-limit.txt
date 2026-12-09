@@ -1,0 +1,7 @@
++++
+description = "`éé` occupies four UTF-8 bytes, exceeding the three-byte limit."
+max_value_bytes = 3
+expected = "FAILURE"
++++
+
+A=éé

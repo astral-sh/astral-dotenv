@@ -1,0 +1,8 @@
++++
+description = "The second definition of `A` has no assignment, so `$A` is undefined."
+expected = "FAILURE"
++++
+
+A=ok
+A
+B="$A"

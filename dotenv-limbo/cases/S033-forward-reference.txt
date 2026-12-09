@@ -1,0 +1,8 @@
++++
+description = "`B` refers to `C` before `C` is defined."
+expected = "FAILURE"
++++
+
+A=ok
+B=${C}
+C=later

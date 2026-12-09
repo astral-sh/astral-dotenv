@@ -1,0 +1,7 @@
++++
+description = "Lax assignment permits spaces around `=`. A bare value still cannot contain spaces."
+extensions = ["lax-assignment"]
+expected = "FAILURE"
++++
+
+A = two words

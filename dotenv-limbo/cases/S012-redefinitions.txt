@@ -1,0 +1,15 @@
++++
+description = "`A=$A-second` expands to `first-second`. `B` keeps that value even after `A` is unassigned."
+
+[expected]
+A = { unassigned = true }
+B = "first-second"
+C = "last"
++++
+
+A=first
+A=$A-second
+B=$A
+A
+C
+C=last

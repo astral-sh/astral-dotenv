@@ -1,0 +1,6 @@
++++
+description = "A lone `$` in a bare value is an incomplete variable reference."
+expected = "FAILURE"
++++
+
+NAME=$

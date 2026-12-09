@@ -1,0 +1,7 @@
++++
+description = 'After the CRLF, `é` occupies one column. The invalid escape `\q` starts in column 2.'
+base64 = true
+expected = "FAILURE"
++++
+
+QT0ib25lDQrDqVxxIgo=

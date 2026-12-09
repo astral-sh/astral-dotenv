@@ -1,0 +1,6 @@
++++
+description = "`A=$A` is invalid when `A` has no previous definition."
+expected = "FAILURE"
++++
+
+A=$A

@@ -1,0 +1,18 @@
++++
+description = "`$host` and `$HOST` refer to different variables. The braces in `${HOST}_PORT` keep `_PORT` literal."
+
+[expected]
+host = "localhost"
+HOST = "example"
+HOST_PORT = "443"
+_2 = "/"
+URL = "localhost:443/example_PORT"
+COPY = "examplelocalhost/"
++++
+
+host=localhost
+HOST=example
+HOST_PORT=443
+_2=/
+URL=$host:$HOST_PORT$_2${HOST}_PORT
+COPY="$HOST${host}$_2"

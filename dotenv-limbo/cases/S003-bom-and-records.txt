@@ -1,0 +1,11 @@
++++
+description = "A file may begin with a UTF-8 BOM and mix LF and CRLF line endings."
+base64 = true
+
+[expected]
+foo = "🌞"
+_9 = { unassigned = true }
+last = "終"
++++
+
+77u/IyBjYWbDqQkkDQogIAkKCiAgICMgInVuY2xvc2VkCglmb2898J+MniAgDQogIF85CQ0KbGFzdD3ntYI=

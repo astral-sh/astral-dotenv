@@ -1,0 +1,14 @@
++++
+description = "In `EMPTY= # empty`, the `#` starts a comment. In `HASH=#foo#foo#`, each `#` is literal."
+
+[expected]
+NAME = { unassigned = true }
+EMPTY = ""
+HASH = "#foo#foo#"
+QUOTED = "a # b"
++++
+
+NAME # no assignment
+EMPTY= # empty
+HASH=#foo#foo#	# tail
+QUOTED="a # b" # tail

@@ -1,0 +1,10 @@
++++
+description = 'Escapes are decoded once. The final `\\n` in `D` yields a backslash followed by `n`.'
+
+[expected]
+S = "\\'\"$${}"
+D = "\\'\"\u0007\b\f\n\r\t\u000b'\\n"
++++
+
+S='\\\'"$${}'
+D="\\\'\"\a\b\f\n\r\t\v'\\n"

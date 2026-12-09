@@ -1,0 +1,16 @@
++++
+description = "`NONE` has no value. `BARE`, `SINGLE`, and `DOUBLE` each expand to the empty string."
+
+[expected]
+NONE = { unassigned = true }
+BARE = ""
+SINGLE = ""
+DOUBLE = ""
+JOIN = "xy"
++++
+
+NONE
+BARE=
+SINGLE=''
+DOUBLE=""
+JOIN="x${BARE}${SINGLE}${DOUBLE}y"

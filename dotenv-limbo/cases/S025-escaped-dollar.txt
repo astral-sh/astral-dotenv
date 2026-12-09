@@ -1,0 +1,6 @@
++++
+description = "A backslash cannot escape a dollar sign in double quotes."
+expected = "FAILURE"
++++
+
+A="café\$"

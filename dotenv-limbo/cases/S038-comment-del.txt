@@ -1,0 +1,7 @@
++++
+description = "An inline comment cannot contain DEL."
+base64 = true
+expected = "FAILURE"
++++
+
+TkFNRT1vayAjIGF/Ygo=

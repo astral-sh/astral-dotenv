@@ -1,0 +1,6 @@
++++
+description = "`=` must immediately follow the variable name."
+expected = "FAILURE"
++++
+
+NAME =value

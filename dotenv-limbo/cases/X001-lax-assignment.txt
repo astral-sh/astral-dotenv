@@ -1,0 +1,15 @@
++++
+description = "Lax assignment permits spaces and tabs before `=`, after it, or both."
+extensions = ["lax-assignment"]
+
+[expected]
+A = "one"
+B = "two"
+C = "one two"
+D = { unassigned = true }
++++
+
+A   =one
+B=	'two'
+C 	=  "$A $B"
+D	 # unassigned

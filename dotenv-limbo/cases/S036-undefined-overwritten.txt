@@ -1,0 +1,7 @@
++++
+description = "The parser must reject `$MISSING` even though the next line redefines `A`."
+expected = "FAILURE"
++++
+
+A=$MISSING
+A=ok

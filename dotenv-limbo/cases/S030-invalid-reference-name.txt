@@ -1,0 +1,6 @@
++++
+description = "`$9` is invalid because a variable name cannot start with a digit."
+expected = "FAILURE"
++++
+
+NAME="$9"

@@ -1,0 +1,9 @@
++++
+description = "Both assignments to `A` count toward the total. `B=$A` adds a fourth byte."
+max_total_bytes = 3
+expected = "FAILURE"
++++
+
+A=ab
+A=c
+B=$A

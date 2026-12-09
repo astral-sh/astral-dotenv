@@ -1,0 +1,7 @@
++++
+description = "A backslash cannot escape a physical line break inside quotes."
+expected = "FAILURE"
++++
+
+NAME="one\
+two"

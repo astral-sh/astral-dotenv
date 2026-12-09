@@ -1,0 +1,6 @@
++++
+description = "`${}` is missing a variable name."
+expected = "FAILURE"
++++
+
+NAME=${}

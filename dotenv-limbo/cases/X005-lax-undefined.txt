@@ -1,0 +1,7 @@
++++
+description = "Lax assignment alone still rejects undefined references."
+extensions = ["lax-assignment"]
+expected = "FAILURE"
++++
+
+A = $B

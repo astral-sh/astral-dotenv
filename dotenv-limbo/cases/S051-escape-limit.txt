@@ -1,0 +1,8 @@
++++
+description = "The newline in `B` counts as a second byte, exceeding the one-byte total limit."
+max_total_bytes = 1
+expected = "FAILURE"
++++
+
+A=x
+B="\n"

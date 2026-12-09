@@ -1,0 +1,8 @@
++++
+description = "A quoted CRLF counts as two bytes toward the value limit."
+max_value_bytes = 1
+base64 = true
+expected = "FAILURE"
++++
+
+QT0iDQoiCg==

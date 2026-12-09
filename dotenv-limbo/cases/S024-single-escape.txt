@@ -1,0 +1,6 @@
++++
+description = '`\n` is an invalid escape in single quotes.'
+expected = "FAILURE"
++++
+
+NAME='\n'

@@ -1,0 +1,7 @@
++++
+description = "Even with both extensions enabled, the reference to `MISSING` requires a closing `}`."
+extensions = ["lax-assignment", "undefined-variables"]
+expected = "FAILURE"
++++
+
+A = "${MISSING"

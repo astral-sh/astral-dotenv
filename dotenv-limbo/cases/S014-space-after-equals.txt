@@ -1,0 +1,6 @@
++++
+description = "A bare or quoted value must immediately follow `=`."
+expected = "FAILURE"
++++
+
+NAME=	"value"

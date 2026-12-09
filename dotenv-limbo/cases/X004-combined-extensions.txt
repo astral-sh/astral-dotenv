@@ -1,0 +1,10 @@
++++
+description = "With both extensions enabled, the first `$A` expands to the empty string and the second to `-first`."
+extensions = ["lax-assignment", "undefined-variables"]
+
+[expected]
+A = "-first/"
++++
+
+A = $A-first
+A = "$A/${B}"

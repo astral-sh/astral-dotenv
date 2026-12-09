@@ -3,7 +3,7 @@
 dotenv-limbo is a differential/conformance suite for
 evaluating the correctness and/or resilience of various dotenv parsers.
 
-The tests within dotenv-limbo are based on astral-limbo's own [REFERENCE.md](../REFERENCE.md).
+The tests within dotenv-limbo are based on astral-dotenv's own [REFERENCE.md](../REFERENCE.md).
 
 See the test cases under [cases/](./cases/) for specific behaviors under test.
 
@@ -38,8 +38,6 @@ description = """
 Ensures that multi-line double-quoted strings preserve their internal newline.
 """
 
-base64 = true
-
 [expected]
 FOO = "foo"
 NEWLINE = "new\nline"
@@ -50,7 +48,16 @@ NEWLINE="new
 line"
 ```
 
+In `[expected]`, `FOO = { unassigned = true }` corresponds to `FOO` in the
+dotenv body, while `FOO = ""` corresponds to `FOO=`.
+
 To record a failure instead, use a scalar `expected = "FAILURE"`.
+
+`X` testcases list the extensions they require in the frontmatter, e.g.
+`extensions = ["lax-assignment", "undefined-variables"]`.
+
+Any testcase can override the default [resource limits](../REFERENCE.md#resource-limits)
+by setting `max_value_bytes` or `max_total_bytes` in the frontmatter.
 
 Some testcases can't be represented as valid UTF-8. In that case, the testcase
 should indicate `base64 = true` and provide its contents as a single base64

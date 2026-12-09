@@ -1,0 +1,15 @@
++++
+description = "With lax assignment, `A = # empty` assigns the empty string and `B =#literal` assigns `#literal`."
+extensions = ["lax-assignment"]
+
+[expected]
+A = ""
+B = "#literal"
+C = ""
+D = ""
++++
+
+A = # empty
+B =#literal
+C=	# also empty
+D  =

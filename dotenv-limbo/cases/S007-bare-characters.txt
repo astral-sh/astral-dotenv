@@ -1,0 +1,12 @@
++++
+description = "The backslashes in `PATH` and the nonbreaking space and U+FEFF in `TEXT` are literal."
+
+[expected]
+PUNCT = "!#%&()*+,-./:;<=>?@[\\]^_`{|}~"
+PATH = "C:\\new\\"
+TEXT = "a b﻿c"
++++
+
+PUNCT=!#%&()*+,-./:;<=>?@[\]^_`{|}~
+PATH=C:\new\
+TEXT=a b﻿c

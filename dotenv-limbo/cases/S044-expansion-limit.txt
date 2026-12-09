@@ -1,0 +1,8 @@
++++
+description = "`$A$A` expands to `abab`, which exceeds the three-byte limit."
+max_value_bytes = 3
+expected = "FAILURE"
++++
+
+A=ab
+B=$A$A

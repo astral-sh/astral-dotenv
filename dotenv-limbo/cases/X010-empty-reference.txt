@@ -1,0 +1,7 @@
++++
+description = "`${}` is invalid even when undefined variables are allowed."
+extensions = ["undefined-variables"]
+expected = "FAILURE"
++++
+
+A=${}

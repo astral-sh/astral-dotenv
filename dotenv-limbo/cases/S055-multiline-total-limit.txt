@@ -1,0 +1,9 @@
++++
+description = "The first byte of `量` exceeds the total limit. Its third byte would also exceed the per-value limit."
+max_value_bytes = 5
+max_total_bytes = 3
+expected = "FAILURE"
++++
+
+A="ab
+量y"
