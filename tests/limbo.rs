@@ -5,6 +5,7 @@ use std::error::Error;
 use std::fs;
 use std::path::Path;
 
+use annotate_snippets::{AnnotationKind, Level, Renderer, Snippet};
 use astral_dotenv::{ParseOptions, UndefinedVariables, Value, parse};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
@@ -156,66 +157,125 @@ fn limbo(group: char) {
 fn diagnostic(file: &str) -> String {
     let path = Path::new("dotenv-limbo/cases").join(file);
     let (input, options, _) = load_case(&path, 'S').unwrap();
-    let error = parse(input, options).unwrap_err();
-    format!("{:?} {:?} — {error}", error.kind(), error.span())
+    let error = parse(&input, options).unwrap_err();
+    let span = error.span();
+    let Ok(source) = str::from_utf8(&input) else {
+        // Lossy decoding would change the byte offsets.
+        let bytes = &input[span.clone()];
+        return format!("{:?} {span:?} {bytes:02x?} — {error}", error.kind());
+    };
+
+    let snippet = Snippet::source(source).fold(false).annotation(
+        AnnotationKind::Primary
+            .span(span.clone())
+            .label(format!("bytes {span:?}")),
+    );
+    let report = Level::ERROR
+        .primary_title(error.to_string())
+        .id(format!("{:?}", error.kind()))
+        .element(snippet);
+    Renderer::plain().term_width(120).render(&[report])
 }
 
 #[test]
 fn source_locations() {
     assert_snapshot!(
         diagnostic("S053-truncated-utf8.txt"),
-        @"InvalidUtf8 7..9 — invalid UTF-8 at line 1, column 4"
+        @"InvalidUtf8 7..9 [e2, 82] — invalid UTF-8 at line 1, column 4"
     );
-    assert_snapshot!(
-        diagnostic("S054-multiline-escape.txt"),
-        @"InvalidEscape 10..12 — invalid escape sequence at line 2, column 2"
-    );
-    assert_snapshot!(
-        diagnostic("S039-lone-cr.txt"),
-        @"InvalidControl 4..5 — invalid control character at line 1, column 5"
-    );
-    assert_snapshot!(
-        diagnostic("S015-leading-digit.txt"),
-        @"ExpectedVariable 0..1 — expected a variable name at line 1, column 1"
-    );
-    assert_snapshot!(
-        diagnostic("S016-non-ascii-name.txt"),
-        @"ExpectedEndOfRecord 3..5 — expected the end of a definition at line 1, column 4"
-    );
-    assert_snapshot!(
-        diagnostic("S023-open-double-quote.txt"),
-        @"UnterminatedQuote 7..29 — unterminated quoted value at line 2, column 3"
-    );
+
+    assert_snapshot!(diagnostic("S054-multiline-escape.txt"), @r#"
+    error[InvalidEscape]: invalid escape sequence at line 2, column 2
+      |
+    1 | A="one
+    2 | é\q"
+      |  ^^ bytes 10..12
+    "#);
+
+    assert_snapshot!(diagnostic("S039-lone-cr.txt"), @"
+    error[InvalidControl]: invalid control character at line 1, column 5
+      |
+    1 | A=ok␍B=no
+      |     ^ bytes 4..5
+    ");
+
+    assert_snapshot!(diagnostic("S015-leading-digit.txt"), @"
+    error[ExpectedVariable]: expected a variable name at line 1, column 1
+      |
+    1 | 9NAME=value
+      | ^ bytes 0..1
+    ");
+
+    assert_snapshot!(diagnostic("S016-non-ascii-name.txt"), @"
+    error[ExpectedEndOfRecord]: expected the end of a definition at line 1, column 4
+      |
+    1 | CAFÉ=au-lait
+      |    ^ bytes 3..5
+    ");
+
+    assert_snapshot!(diagnostic("S023-open-double-quote.txt"), @r#"
+    error[UnterminatedQuote]: unterminated quoted value at line 2, column 3
+      |
+    1 |   A=ok
+    2 |   B="unfinished
+      |  ___^
+    3 | | still open
+      | |__________^ bytes 7..29
+    "#);
 }
 
 #[test]
 fn literal_limit_locations() {
-    assert_snapshot!(
-        diagnostic("S043-value-limit.txt"),
-        @"ValueTooLong 4..6 — expanded value exceeds its byte limit at line 1, column 4"
-    );
-    assert_snapshot!(
-        diagnostic("S055-multiline-total-limit.txt"),
-        @"TotalTooLong 6..9 — expanded values exceed the total byte limit at line 2, column 1"
-    );
+    assert_snapshot!(diagnostic("S043-value-limit.txt"), @"
+    error[ValueTooLong]: expanded value exceeds its byte limit at line 1, column 4
+      |
+    1 | A=éé
+      |    ^ bytes 4..6
+    ");
+
+    assert_snapshot!(diagnostic("S055-multiline-total-limit.txt"), @r#"
+    error[TotalTooLong]: expanded values exceed the total byte limit at line 2, column 1
+      |
+    1 | A="ab
+    2 | 量y"
+      | ^^ bytes 6..9
+    "#);
 }
 
 #[test]
 fn expansion_diagnostics() {
-    assert_snapshot!(
-        diagnostic("S032-open-reference.txt"),
-        @"InvalidReference 6..9 — invalid variable reference at line 2, column 3"
-    );
-    assert_snapshot!(
-        diagnostic("S033-forward-reference.txt"),
-        @"UndefinedVariable 7..11 — reference to an undefined variable at line 2, column 3"
-    );
-    assert_snapshot!(
-        diagnostic("S044-expansion-limit.txt"),
-        @"ValueTooLong 9..11 — expanded value exceeds its byte limit at line 2, column 5"
-    );
-    assert_snapshot!(
-        diagnostic("S045-total-limit.txt"),
-        @"TotalTooLong 11..13 — expanded values exceed the total byte limit at line 3, column 3"
-    );
+    assert_snapshot!(diagnostic("S032-open-reference.txt"), @"
+    error[InvalidReference]: invalid variable reference at line 2, column 3
+      |
+    1 | A=1
+    2 | B=${A
+      |   ^^^ bytes 6..9
+    ");
+
+    assert_snapshot!(diagnostic("S033-forward-reference.txt"), @"
+    error[UndefinedVariable]: reference to an undefined variable at line 2, column 3
+      |
+    1 | A=ok
+    2 | B=${C}
+      |   ^^^^ bytes 7..11
+    3 | C=later
+      |
+    ");
+
+    assert_snapshot!(diagnostic("S044-expansion-limit.txt"), @"
+    error[ValueTooLong]: expanded value exceeds its byte limit at line 2, column 5
+      |
+    1 | A=ab
+    2 | B=$A$A
+      |     ^^ bytes 9..11
+    ");
+
+    assert_snapshot!(diagnostic("S045-total-limit.txt"), @"
+    error[TotalTooLong]: expanded values exceed the total byte limit at line 3, column 3
+      |
+    1 | A=ab
+    2 | A=c
+    3 | B=$A
+      |   ^^ bytes 11..13
+    ");
 }
