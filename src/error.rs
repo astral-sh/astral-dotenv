@@ -9,7 +9,7 @@ use memchr::{memchr_iter, memrchr};
 pub enum ParseErrorKind {
     /// The source contains an invalid or incomplete UTF-8 sequence.
     InvalidUtf8,
-    /// A forbidden control character or a lone carriage return occurred.
+    /// The input contains a disallowed ASCII control character, e.g. a lone CR.
     InvalidControl,
     /// A definition did not start with a valid variable name.
     ExpectedVariable,
@@ -21,17 +21,29 @@ pub enum ParseErrorKind {
     InvalidEscape,
     /// A dollar sign did not start a complete reference.
     InvalidReference,
-    /// The referenced variable has no preceding assignment in effect.
+    /// The referenced variable is missing or [unassigned](crate::Value::Unassigned).
     UndefinedVariable,
     /// A value exceeded [`max_value_bytes`](crate::ParseOptions::max_value_bytes).
     ValueTooLong,
-    /// The file exceeded [`max_total_bytes`](crate::ParseOptions::max_total_bytes).
+    /// The combined size of the expanded values exceeded
+    /// [`max_total_bytes`](crate::ParseOptions::max_total_bytes).
     TotalTooLong,
 }
 
 /// A parse failure and its location in the original input.
 ///
 /// The error retains no source text or expanded values.
+///
+/// ```
+/// use astral_dotenv::{ParseErrorKind, parse};
+///
+/// let data = "A=ok\nB=é$MISSING";
+/// let error = parse(data, Default::default()).unwrap_err();
+///
+/// assert_eq!(error.kind(), ParseErrorKind::UndefinedVariable);
+/// assert_eq!(&data[error.span()], "$MISSING");
+/// assert_eq!((error.line(), error.column()), (2, 4));
+/// ```
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ParseError {
     kind: ParseErrorKind,
@@ -64,19 +76,21 @@ impl ParseError {
         self.kind
     }
 
-    /// Returns the half-open byte range in the original input, including any BOM in the offsets.
+    /// Returns the zero-based byte range of the error in the original input.
+    /// Offsets include any leading UTF-8 BOM.
     #[must_use]
     pub fn span(&self) -> Range<usize> {
         self.span.clone()
     }
 
-    /// Returns the one-based line at the start of the span.
+    /// Returns the one-based line number at the start of the [span](Self::span).
     #[must_use]
     pub fn line(&self) -> usize {
         self.line
     }
 
-    /// Returns the one-based column in Unicode scalar values, excluding the initial BOM.
+    /// Returns the one-based column at the start of the [span](Self::span).
+    /// Columns count Unicode scalar values, excluding any leading UTF-8 BOM.
     #[must_use]
     pub fn column(&self) -> usize {
         self.column
