@@ -1,61 +1,64 @@
 # dotenv-limbo
 
-dotenv-limbo checks dotenv parsers against the
-[astral-dotenv specification](../REFERENCE.md).
+dotenv-limbo is a differential/conformance suite for
+evaluating the correctness and/or resilience of various dotenv parsers.
 
-Run `cargo test --test limbo` to check astral-dotenv against all the
-[test cases](./cases/).
+The tests within dotenv-limbo are based on astral-dotenv's own [REFERENCE.md](../REFERENCE.md).
+
+See the test cases under [cases/](./cases/) for specific behaviors under test.
 
 ## Testcase format
 
-Give each case a unique ID followed by a short description, as in
-`S001-not-utf8.txt`. An ID consists of `S` for the standard grammar or
-`X` for extensions, followed by three digits.
+dotenv-limbo uses a testcase format that's inspired by
+tree-sitter's plain text tests.
 
-Enclose the TOML header in lines containing only `+++`. Leave one blank
-line after the header. Everything after that blank line is the input,
-including any leading whitespace and the final newline, if present.
+Every test is a single `.txt` file whose name is
+of the form:
 
-Use `description` to explain the behavior under test. The `[expected]`
-table lists all final definitions. A string gives the expanded value,
-including `""` for an empty assignment. Use `{ unassigned = true }` for a
-variable defined without an assignment.
+```
+TCID-short-slug-desc.txt
+```
+
+where:
+
+- `TCID` is a testcase ID of the form `[SX]NNN`, e.g. `S001` or `X001`. The `S` prefix is used for "standards" conforming tests
+  while the `X` prefix is used for extensions to the standard.
+- `short-slug-desc` is a short-but-useful slug for remembering what the test measures. For example, `leading-space-before-definition`.
+
+Each testcase file has two sections:
+
+- A TOML frontmatter, containing some testcase metadata, including the expected result
+- A dotenv body to parse
+
+For example, this is what a testcase might look like:
 
 ```text
 +++
-description = "A newline inside double quotes is part of the value."
+description = """
+Ensures that multi-line double-quoted strings preserve their internal newline.
+"""
 
 [expected]
-FOO = { unassigned = true }
+FOO = "foo"
 NEWLINE = "new\nline"
 +++
 
-FOO
+FOO=foo
 NEWLINE="new
 line"
 ```
 
-For an input that must fail, use `expected = "FAILURE"` in place of the
-table. For example, allowing whitespace around `=` still requires a
-complete reference.
+In `[expected]`, `FOO = { unassigned = true }` corresponds to `FOO` in the
+dotenv body, while `FOO = ""` corresponds to `FOO=`.
 
-```text
-+++
-description = "Lax assignment preserves the reference grammar."
-extensions = ["lax-assignment"]
-expected = "FAILURE"
-+++
+To record a failure instead, use a scalar `expected = "FAILURE"`.
 
-FOO = $
-```
+`X` testcases list the extensions they require in the frontmatter, e.g.
+`extensions = ["lax-assignment", "undefined-variables"]`.
 
-In `X` cases, list the extensions to enable in `extensions`. The supported
-names are `"lax-assignment"` and `"undefined-variables"`. Omit this field
-in `S` cases.
+Any testcase can override the default [resource limits](../REFERENCE.md#resource-limits)
+by setting `max_value_bytes` or `max_total_bytes` in the frontmatter.
 
-To override the parser's default [resource limits](../REFERENCE.md#resource-limits),
-set `max_value_bytes` or `max_total_bytes` in the header before any table.
-
-For non-UTF-8 input or other cases that require exact bytes, set
-`base64 = true` and put the standard base64 encoding of the input on a
-single line. The line terminator after the encoded text is ignored.
+Some testcases can't be represented as valid UTF-8. In that case, the testcase
+should indicate `base64 = true` and provide its contents as a single base64
+encoded blob.
