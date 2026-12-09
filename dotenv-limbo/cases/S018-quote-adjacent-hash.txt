@@ -1,5 +1,5 @@
 +++
-description = "A closing quote needs whitespace before a comment."
+description = "An inline comment must be separated from the closing quote by a space or tab."
 expected = "FAILURE"
 +++
 

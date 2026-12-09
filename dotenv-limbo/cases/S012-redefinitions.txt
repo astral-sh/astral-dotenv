@@ -1,5 +1,5 @@
 +++
-description = "A redefinition can read the previous value. Later definitions leave earlier expansions intact."
+description = "`A=$A-second` expands to `first-second`. `B` keeps that value even after `A` is unassigned."
 
 [expected]
 A = { unassigned = true }

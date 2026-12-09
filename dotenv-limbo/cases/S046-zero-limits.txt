@@ -1,5 +1,5 @@
 +++
-description = "Unassigned names and empty values consume no evaluated bytes."
+description = "An unassigned variable and an empty string each count as zero bytes."
 max_value_bytes = 0
 max_total_bytes = 0
 

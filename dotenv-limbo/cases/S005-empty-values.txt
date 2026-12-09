@@ -1,5 +1,5 @@
 +++
-description = "A name without an assignment differs from an assigned empty string. Empty strings expand normally."
+description = "`NONE` has no value. `BARE`, `SINGLE`, and `DOUBLE` each expand to the empty string."
 
 [expected]
 NONE = { unassigned = true }

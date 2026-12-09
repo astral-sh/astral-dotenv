@@ -1,5 +1,5 @@
 +++
-description = "The total includes superseded values and substitutions."
+description = "Both assignments to `A` count toward the total. `B=$A` adds a fourth byte."
 max_total_bytes = 3
 expected = "FAILURE"
 +++

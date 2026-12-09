@@ -1,5 +1,5 @@
 +++
-description = "The bare value in FOO=bar ends with an invalid UTF-8 byte (0x80)."
+description = "The UTF-8 continuation byte `0x80` appears on its own after `bar`."
 
 base64 = true
 expected = "FAILURE"

@@ -1,5 +1,5 @@
 +++
-description = "An unassigned name needs whitespace before a comment."
+description = "A space or tab must separate an unassigned variable from its inline comment."
 expected = "FAILURE"
 +++
 

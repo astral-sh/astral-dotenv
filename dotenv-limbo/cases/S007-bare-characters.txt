@@ -1,5 +1,5 @@
 +++
-description = "Bare values preserve punctuation, backslashes and non-ASCII text. A backslash cannot continue a line."
+description = "The backslashes in `PATH` and the nonbreaking space and U+FEFF in `TEXT` are literal."
 
 [expected]
 PUNCT = "!#%&()*+,-./:;<=>?@[\\]^_`{|}~"

@@ -1,5 +1,5 @@
 +++
-description = "Each quote style decodes its supported escapes once and accepts the opposite quote literally."
+description = 'Escapes are decoded once. The final `\\n` in `D` yields a backslash followed by `n`.'
 
 [expected]
 S = "\\'\"$${}"

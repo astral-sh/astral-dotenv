@@ -1,5 +1,5 @@
 +++
-description = "The byte limits include their endpoints and count evaluated text after decoding escapes and references."
+description = "The newline in `A` takes one byte. `B` expands to exactly three bytes, bringing the total to four."
 max_value_bytes = 3
 max_total_bytes = 4
 

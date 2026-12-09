@@ -1,5 +1,5 @@
 +++
-description = "A space or tab separates a definition from a comment. Hash signs inside a bare value are literal."
+description = "In `EMPTY= # empty`, the `#` starts a comment. In `HASH=#foo#foo#`, each `#` is literal."
 
 [expected]
 NAME = { unassigned = true }

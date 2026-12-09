@@ -1,5 +1,5 @@
 +++
-description = "Lax assignment cannot introduce whitespace inside a bare value."
+description = "Lax assignment permits spaces around `=`. A bare value still cannot contain spaces."
 extensions = ["lax-assignment"]
 expected = "FAILURE"
 +++

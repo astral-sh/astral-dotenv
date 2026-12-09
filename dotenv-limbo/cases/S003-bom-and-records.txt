@@ -1,5 +1,5 @@
 +++
-description = "A leading UTF-8 BOM is ignored. Blank lines, comments and definitions can use different line endings."
+description = "A file may begin with a UTF-8 BOM and mix LF and CRLF line endings."
 base64 = true
 
 [expected]

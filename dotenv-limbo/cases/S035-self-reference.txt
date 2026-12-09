@@ -1,5 +1,5 @@
 +++
-description = "An initial self-reference has no preceding definition."
+description = "`A=$A` is invalid when `A` has no previous definition."
 expected = "FAILURE"
 +++
 

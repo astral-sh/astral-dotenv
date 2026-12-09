@@ -1,5 +1,5 @@
 +++
-description = "Lax assignment and substitution of undefined variables can be enabled together."
+description = "With both extensions enabled, the first `$A` expands to the empty string and the second to `-first`."
 extensions = ["lax-assignment", "undefined-variables"]
 
 [expected]

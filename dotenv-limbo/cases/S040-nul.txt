@@ -1,5 +1,5 @@
 +++
-description = "A NUL byte cannot terminate or form part of a bare value."
+description = "A bare value cannot contain a NUL byte."
 base64 = true
 expected = "FAILURE"
 +++

@@ -1,5 +1,5 @@
 +++
-description = "Lax assignments allow independent spaces and tabs on either side of the equals sign."
+description = "Lax assignment permits spaces and tabs before `=`, after it, or both."
 extensions = ["lax-assignment"]
 
 [expected]

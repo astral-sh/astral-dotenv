@@ -1,5 +1,5 @@
 +++
-description = "Braces must enclose a variable name."
+description = "`${}` is missing a variable name."
 expected = "FAILURE"
 +++
 

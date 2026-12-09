@@ -1,5 +1,5 @@
 +++
-description = "A reference must start with a valid name or an opening brace."
+description = "`$9` is invalid because a variable name cannot start with a digit."
 expected = "FAILURE"
 +++
 

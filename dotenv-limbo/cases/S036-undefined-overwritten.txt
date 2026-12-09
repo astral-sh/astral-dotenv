@@ -1,5 +1,5 @@
 +++
-description = "A subsequent assignment cannot repair an undefined reference in a superseded value."
+description = "The parser must reject `$MISSING` even though the next line redefines `A`."
 expected = "FAILURE"
 +++
 

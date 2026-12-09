@@ -1,5 +1,5 @@
 +++
-description = "Substituting undefined variables still requires a name after an opening brace."
+description = "`${` is an incomplete reference even when undefined variables expand to the empty string."
 extensions = ["undefined-variables"]
 expected = "FAILURE"
 +++

@@ -1,5 +1,5 @@
 +++
-description = "A quoted value cannot end in an incomplete escape."
+description = "The file ends immediately after a backslash inside double quotes."
 expected = "FAILURE"
 +++
 

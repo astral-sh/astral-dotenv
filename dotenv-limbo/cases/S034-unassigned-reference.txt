@@ -1,5 +1,5 @@
 +++
-description = "An unassigned definition hides a previously assigned value during expansion."
+description = "The second definition of `A` has no assignment, so `$A` is undefined."
 expected = "FAILURE"
 +++
 

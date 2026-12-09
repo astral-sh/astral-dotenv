@@ -1,5 +1,5 @@
 +++
-description = "Escape letters are case-sensitive."
+description = 'The newline escape is case-sensitive. `\N` is invalid.'
 expected = "FAILURE"
 +++
 

@@ -1,5 +1,5 @@
 +++
-description = "Both extensions still require a closing brace after an undefined name."
+description = "Even with both extensions enabled, the reference to `MISSING` requires a closing `}`."
 extensions = ["lax-assignment", "undefined-variables"]
 expected = "FAILURE"
 +++

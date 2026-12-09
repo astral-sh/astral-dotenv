@@ -1,5 +1,5 @@
 +++
-description = "Both quote styles preserve consecutive line breaks, horizontal whitespace and apparent comments."
+description = "Both quote styles preserve consecutive LF and CRLF sequences and treat lines beginning with `#` as literal text."
 base64 = true
 
 [expected]

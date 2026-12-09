@@ -1,5 +1,5 @@
 +++
-description = "A quote cannot begin inside a bare value."
+description = "A bare value cannot contain a single quote."
 expected = "FAILURE"
 +++
 

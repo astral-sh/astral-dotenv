@@ -1,5 +1,5 @@
 +++
-description = "Whitespace after the equals sign still distinguishes a comment from a literal hash sign."
+description = "With lax assignment, `A = # empty` assigns the empty string and `B =#literal` assigns `#literal`."
 extensions = ["lax-assignment"]
 
 [expected]

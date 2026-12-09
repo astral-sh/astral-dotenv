@@ -1,5 +1,5 @@
 +++
-description = "A BOM cannot introduce a second record."
+description = "The parser skips a UTF-8 BOM only at the start of the file."
 base64 = true
 expected = "FAILURE"
 +++

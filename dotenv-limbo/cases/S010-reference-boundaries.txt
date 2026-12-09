@@ -1,5 +1,5 @@
 +++
-description = "Unbraced names match greedily and case-sensitively. Braces delimit a name before a suffix."
+description = "`$host` and `$HOST` refer to different variables. The braces in `${HOST}_PORT` keep `_PORT` literal."
 
 [expected]
 host = "localhost"

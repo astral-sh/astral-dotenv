@@ -1,5 +1,5 @@
 +++
-description = "A single-quoted value cannot use a backslash followed by n to encode a newline."
+description = '`\n` is an invalid escape in single quotes.'
 expected = "FAILURE"
 +++
 

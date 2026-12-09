@@ -1,5 +1,5 @@
 +++
-description = "An invalid escape on the second line of a quoted value follows a CRLF and a multibyte character."
+description = 'After the CRLF, `é` occupies one column. The invalid escape `\q` starts in column 2.'
 base64 = true
 expected = "FAILURE"
 +++

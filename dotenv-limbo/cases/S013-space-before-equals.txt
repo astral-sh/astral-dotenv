@@ -1,5 +1,5 @@
 +++
-description = "An assignment must start immediately after the name."
+description = "`=` must immediately follow the variable name."
 expected = "FAILURE"
 +++
 

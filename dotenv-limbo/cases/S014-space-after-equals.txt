@@ -1,5 +1,5 @@
 +++
-description = "A nonempty value must start immediately after the equals sign."
+description = "A bare or quoted value must immediately follow `=`."
 expected = "FAILURE"
 +++
 

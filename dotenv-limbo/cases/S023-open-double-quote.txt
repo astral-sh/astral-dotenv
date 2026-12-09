@@ -1,5 +1,5 @@
 +++
-description = "An open double quote remains an error across line breaks."
+description = "The multiline value of `B` has no closing double quote."
 expected = "FAILURE"
 +++
 
