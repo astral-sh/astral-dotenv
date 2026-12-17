@@ -21,6 +21,9 @@ dotenv file variants.
 
 [REFERENCE.md]: ./REFERENCE.md
 
+See [dotenv-limbo](./dotenv-limbo/) to test a parser against this grammar
+or compare its results with other implementations.
+
 ## Usage
 
 Unlike some dotenv parsers, astral-dotenv does not provide a "one-shot" API for setting

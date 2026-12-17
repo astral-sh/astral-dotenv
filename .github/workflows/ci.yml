@@ -44,6 +44,32 @@ jobs:
       - name: Run doc tests
         run: cargo test --doc --locked
 
+      - name: Run dotenv-limbo
+        working-directory: dotenv-limbo
+        run: |
+          cargo build --manifest-path harness/rust/Cargo.toml
+          rust=harness/rust/target/debug/dotenv-limbo-rust
+          mkdir -p results
+          uv run --locked --no-build limbo.py run --check -o results/astral-dotenv.json -- "$rust" astral-dotenv
+          uv run --locked --no-build limbo.py run -o results/dotenv.json -- "$rust" dotenv
+          uv run --locked --no-build limbo.py run -o results/dotenvy.json -- "$rust" dotenvy
+          uv run --locked --no-build limbo.py run --timeout 120 -o results/python-dotenv.json -- \
+            uv run --locked --no-build --script harness/python-dotenv.py
+
+      - name: Summarize dotenv-limbo results
+        working-directory: dotenv-limbo
+        run: |
+          {
+            echo '| Parser | Standard | Custom limits | Extensions |'
+            echo '|---|---:|---:|---:|'
+            jq -r '
+              def score($group):
+                [.results[] | select(.group == $group)] |
+                "\(map(select(.outcome == "pass")) | length)/\(length)";
+              "| \(.harness) | \(score("standard")) | \(score("limits")) | \(score("extensions")) |"
+            ' results/*.json
+          } >> "$GITHUB_STEP_SUMMARY"
+
   lint:
     name: Formatting and Clippy
     runs-on: ubuntu-latest
@@ -57,10 +83,14 @@ jobs:
         run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
 
       - name: Check Rust formatting
-        run: cargo fmt --all --check
+        run: |
+          cargo fmt --all --check
+          cargo fmt --manifest-path dotenv-limbo/harness/rust/Cargo.toml --check
 
       - name: Run Clippy
-        run: cargo clippy --all-targets --locked -- -D warnings
+        run: |
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo clippy --manifest-path dotenv-limbo/harness/rust/Cargo.toml --all-targets -- -D warnings
 
   zizmor:
     uses: $/.github/workflows/zizmor.yml
