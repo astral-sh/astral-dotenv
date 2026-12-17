@@ -35,12 +35,10 @@ jobs:
           require-checksums: true
           enable-cache: false
 
-      - name: Bump the crate version
+      - name: Bump the crate version and update Cargo.lock
+        run: uv run --locked scripts/release.py -- "$VERSION"
         env:
           VERSION: ${{ inputs.version }}
-        run: |
-          uv run --no-project --no-build --with astral-dev-toolchain-cargo-edit==0.13.14 \
-            cargo set-version -- "$VERSION"
 
       - name: Create or update pull request
         uses: astral-sh/github-actions/create-release-pr@2026.11.19.1

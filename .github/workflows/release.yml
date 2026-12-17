@@ -25,14 +25,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
-      - name: Check the crate version
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: false
+
+      - name: Validate release metadata
+        run: uv run --locked scripts/release.py --validate -- "$VERSION"
         env:
           VERSION: ${{ inputs.version }}
-        run: |
-          cargo metadata --locked --no-deps --format-version 1 |
-            jq -e '.packages[0].version == env.VERSION'
 
       - name: Verify the package
         run: cargo publish --dry-run --locked
