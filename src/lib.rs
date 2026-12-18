@@ -82,8 +82,8 @@ pub enum UndefinedVariables {
 pub struct ParseOptions {
     /// Allow spaces and tabs on either side of `=`. Defaults to `false`.
     pub lax_assignment: bool,
-    /// Allow `${NAME-word}` for undefined variables and `${NAME:-word}` for
-    /// undefined or empty variables. Defaults to `false`.
+    /// Allow `${NAME:-word}` to expand to `word` when `NAME` is undefined or empty.
+    /// Defaults to `false`.
     pub fallbacks: bool,
     /// How to handle references to undefined variables.
     /// Defaults to [`UndefinedVariables::Error`].

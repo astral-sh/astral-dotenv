@@ -1,5 +1,5 @@
 +++
-description = "After the bare `A`, both operators use their fallbacks even though `A` has an ambient value."
+description = "The bare `A` masks the ambient value, so `MASKED` uses the fallback."
 extensions = ["fallbacks"]
 
 [ambient]
@@ -8,15 +8,15 @@ B = ""
 
 [expected]
 BEFORE = "ambient"
-EMPTY = "/right"
+EMPTY = "fallback"
 AFTER = "file"
 A = { unassigned = true }
-MASKED = "left/right"
+MASKED = "fallback"
 +++
 
-BEFORE=${A-fallback}
-EMPTY=${B-left}/${B:-right}
+BEFORE=${A:-fallback}
+EMPTY=${B:-fallback}
 A=file
 AFTER=${A:-fallback}
 A
-MASKED=${A-left}/${A:-right}
+MASKED=${A:-fallback}

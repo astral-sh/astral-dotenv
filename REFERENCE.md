@@ -256,7 +256,7 @@ refer to the [_Variable_] `NAME`. In a [_Single-quoted Value_], `$` is literal.
 reference = "$" (variable / "{" variable "}")
 ```
 
-See [_Extensions: Fallbacks_] for `${NAME-word}` and `${NAME:-word}`.
+See [_Extensions: Fallbacks_] for `${NAME:-word}`.
 
 In the source text of a bare or double-quoted value, each `$` MUST begin a
 complete `reference`. For example, `$`, `${`, `${}`, and `${FOO` are parse errors
@@ -470,22 +470,21 @@ and `quoted-fallback` in a [_Double-quoted Value_].
 ```abnf
 bare-fallback   = fallback-start *(fallback-char / backslash) "}"
 quoted-fallback = fallback-start *(fallback-char / WSP / "'" / double-escape / newline) "}"
-fallback-start  = "${" variable ("-" / ":-")
+fallback-start  = "${" variable ":-"
 fallback-char   = "!" / "#" / %x25-26 / %x28-5B / %x5D-7C / "~" / non-ascii
 ```
 
 The fallback (`word`) may be empty and cannot contain variable references.
 
-`${NAME-word}` uses the fallback only if `NAME` is undefined. `${NAME:-word}`
-also uses it if `NAME` is assigned the empty string.
+`${NAME:-word}` expands to `word` if `NAME` is undefined or assigned the empty string.
 
-Otherwise, both forms expand to the value of `NAME`.
+Otherwise, it expands to the value of `NAME`.
 
-| Definition | `${HOST-localhost}` | `${HOST:-localhost}` |
-| --- | --- | --- |
-| `HOST` | `localhost` | `localhost` |
-| `HOST=` | Empty string | `localhost` |
-| `HOST=example.org` | `example.org` | `example.org` |
+| Definition | `${HOST:-localhost}` |
+| --- | --- |
+| `HOST` | `localhost` |
+| `HOST=` | `localhost` |
+| `HOST=example.org` | `example.org` |
 
 An explicit fallback takes precedence over the
 [undefined variables extension][_Extensions: Undefined variables_].

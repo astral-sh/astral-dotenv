@@ -4,5 +4,5 @@ extensions = ["fallbacks"]
 expected = "FAILURE"
 +++
 
-A=${MISSING-fallback}
+A=${MISSING:-fallback}
 B=$MISSING

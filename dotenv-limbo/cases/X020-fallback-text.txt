@@ -6,13 +6,13 @@ extensions = ["fallbacks"]
 BARE = 'C:\tmp#1/bin'
 QUOTED = "a \"quote\"\nline two\t!"
 SINGLE = '${A:-literal}'
-PLAIN = "set/set-suffix"
+PLAIN = "set/set"
 A = "set"
 +++
 
 BARE=${A:-C:\tmp#1}/bin
-QUOTED="${A-a \"quote\"
+QUOTED="${A:-a \"quote\"
 line two\t}!"
 SINGLE='${A:-literal}'
 A=${A:-set}
-PLAIN=${A}/$A-suffix
+PLAIN=${A}/$A

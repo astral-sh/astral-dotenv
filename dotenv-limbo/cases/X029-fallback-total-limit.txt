@@ -6,4 +6,4 @@ expected = "FAILURE"
 +++
 
 A=${MISSING:-ab}
-B=${MISSING-c}
+B=${MISSING:-c}

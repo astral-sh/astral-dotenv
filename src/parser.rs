@@ -252,18 +252,12 @@ impl<'a> Parser<'a> {
             .ok_or_else(|| self.invalid_reference(start))?;
 
         if braced && !self.eat(b'}') {
-            if !self.options.fallbacks {
-                return Err(self.invalid_reference(start));
-            }
-            let or_empty = self.eat(b':');
-            if !self.eat(b'-') {
+            if !self.options.fallbacks || !self.eat(b':') || !self.eat(b'-') {
                 return Err(self.invalid_reference(start));
             }
 
             // Check the syntax even when the fallback contributes no bytes.
-            let use_fallback = self
-                .lookup(name)
-                .is_none_or(|value| or_empty && value.is_empty());
+            let use_fallback = self.lookup(name).is_none_or(str::is_empty);
             self.literal(style, use_fallback.then_some(&mut *output), true)?;
             if !self.eat(b'}') {
                 return Err(self.invalid_reference(start));

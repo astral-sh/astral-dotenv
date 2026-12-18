@@ -3,7 +3,7 @@ description = "With both extensions enabled, only the reference without a fallba
 extensions = ["fallbacks", "undefined-variables"]
 
 [expected]
-RESULT = "/left/right"
+RESULT = "fallback"
 +++
 
-RESULT="$MISSING/${MISSING-left}/${MISSING:-right}"
+RESULT="${MISSING:-fallback}$MISSING"

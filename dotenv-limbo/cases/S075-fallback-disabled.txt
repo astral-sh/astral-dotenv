@@ -1,7 +1,0 @@
-+++
-description = "`${A-fallback}` requires the fallbacks extension even when `A` has a value."
-expected = "FAILURE"
-+++
-
-A=ok
-B=${A-fallback}
