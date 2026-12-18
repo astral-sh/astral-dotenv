@@ -1,0 +1,7 @@
++++
+description = "The undefined variables extension does not allow a default in `${A:-fallback}`."
+extensions = ["undefined-variables"]
+expected = "FAILURE"
++++
+
+B=${A:-fallback}

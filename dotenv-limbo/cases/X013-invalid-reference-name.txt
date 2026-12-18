@@ -1,0 +1,7 @@
++++
+description = "The undefined variables extension still requires a valid name after `$`."
+extensions = ["undefined-variables"]
+expected = "FAILURE"
++++
+
+A=$9

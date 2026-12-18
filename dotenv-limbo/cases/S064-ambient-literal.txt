@@ -5,11 +5,11 @@ description = "Dollar signs, quotes, backslashes and spaces in `$TEXT` survive e
 TEXT = '$NAME "quoted" \n # tail'
 
 [expected]
-BARE = '$NAME "quoted" \n # tail'
 QUOTED = '$NAME "quoted" \n # tail'
-SINGLE = '$TEXT'
+SINGLE = '$TEXT ${TEXT}'
+TEXT = '$NAME "quoted" \n # tail'
 +++
 
-BARE=$TEXT
 QUOTED="${TEXT}"
-SINGLE='$TEXT'
+SINGLE='$TEXT ${TEXT}'
+TEXT=$TEXT

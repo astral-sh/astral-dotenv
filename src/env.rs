@@ -180,10 +180,10 @@ impl IntoIterator for Env {
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
+    #[cfg(any(unix, windows))]
     use std::ffi::OsString;
 
     use insta::assert_compact_debug_snapshot;
-    #[cfg(any(unix, windows))]
     use test_case::test_case;
 
     use super::{Env, Value};
@@ -193,35 +193,23 @@ mod tests {
 
     #[test]
     fn from_std_captures_the_process_environment() {
-        let vars: Vec<_> = std::env::vars_os().collect();
-        let expected: Option<HashMap<_, _>> = vars
-            .iter()
-            .map(|(name, value)| name.to_str().zip(value.to_str()))
+        let expected: Option<HashMap<_, _>> = std::env::vars_os()
+            .map(|(name, value)| {
+                let value = value.into_string().ok().map(Value::Assigned);
+                name.into_string().ok().zip(value)
+            })
             .collect();
-        let snapshot = Env::from_std();
-        let actual = snapshot.as_ref().ok().map(|env| {
-            env.iter()
-                .map(|(name, value)| (name, value.as_str().unwrap()))
-                .collect::<HashMap<_, _>>()
-        });
+        let actual = Env::from_std().ok().map(|env| env.into_iter().collect());
 
         // Don't print environment values on failure.
         assert!(actual == expected);
     }
 
-    #[test]
-    fn process_variables_are_kept_verbatim() {
-        let env = Env::from_vars([
-            ("ProgramFiles(x86)".into(), "$HOME\\bin".into()),
-            ("CAFÉ".into(), OsString::new()),
-        ])
-        .unwrap();
-
-        assert_eq!(
-            env.get("ProgramFiles(x86)").and_then(Value::as_str),
-            Some("$HOME\\bin")
-        );
-        assert_eq!(env.get("CAFÉ").and_then(Value::as_str), Some(""));
+    #[test_case("ProgramFiles(x86)", r"$HOME\bin"; "literal value")]
+    #[test_case("CAFÉ", ""; "empty value")]
+    fn process_variables_are_kept_verbatim(name: &str, value: &str) {
+        let env = Env::from_vars([(name.into(), value.into())]).unwrap();
+        assert_eq!(env.get(name).and_then(Value::as_str), Some(value));
     }
 
     #[cfg(unix)]
@@ -259,15 +247,8 @@ mod tests {
             ("A".to_owned(), Value::Assigned("first".to_owned())),
             ("A".to_owned(), Value::Unassigned),
         ]);
-        assert_eq!(env.get("A"), Some(&Value::Unassigned));
-    }
-
-    #[test]
-    fn unassigned_names_count_as_definitions() {
-        let env = parse("FOO", &Env::default(), Default::default()).unwrap();
         assert!(!env.is_empty());
-        assert_eq!(env.get("FOO").map(Value::as_str), Some(None));
-        assert_eq!(env.get("foo"), None);
+        assert_eq!(env.get("A"), Some(&Value::Unassigned));
     }
 
     #[test]

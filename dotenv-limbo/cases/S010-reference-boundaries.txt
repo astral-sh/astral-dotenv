@@ -8,6 +8,7 @@ HOST_PORT = "443"
 _2 = "/"
 URL = "localhost:443/example_PORT"
 COPY = "examplelocalhost/"
+BACKSLASH = '\localhost'
 +++
 
 host=localhost
@@ -16,3 +17,4 @@ HOST_PORT=443
 _2=/
 URL=$host:$HOST_PORT$_2${HOST}_PORT
 COPY="$HOST${host}$_2"
+BACKSLASH=\$host

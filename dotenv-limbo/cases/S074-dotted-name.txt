@@ -1,0 +1,6 @@
++++
+description = "A variable name cannot contain a period."
+expected = "FAILURE"
++++
+
+DB.HOST=localhost

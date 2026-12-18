@@ -1,6 +1,6 @@
 +++
-description = "Expanding `$A` in `B` and again in `C` exceeds the three-byte total."
-max_total_bytes = 3
+description = "The slash and two expansions of `$A` take five bytes, exceeding the four-byte limit."
+max_total_bytes = 4
 expected = "FAILURE"
 
 [ambient]
@@ -8,4 +8,4 @@ A = "ab"
 +++
 
 B=$A
-C=$A
+C=/$A

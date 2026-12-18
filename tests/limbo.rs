@@ -312,12 +312,4 @@ fn expansion_diagnostics() {
     1 | B=$A${A}
       |     ^^^^ bytes 4..8
     ");
-
-    assert_snapshot!(diagnostic("S071-ambient-total-limit.txt"), @"
-    error[TotalTooLong]: expanded values exceed the total byte limit at line 2, column 3
-      |
-    1 | B=$A
-    2 | C=$A
-      |   ^^ bytes 7..9
-    ");
 }

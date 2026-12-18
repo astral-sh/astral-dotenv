@@ -1,5 +1,5 @@
 +++
-description = "A bare or quoted value must immediately follow `=`."
+description = "A tab cannot separate `=` from a quoted value."
 expected = "FAILURE"
 +++
 
