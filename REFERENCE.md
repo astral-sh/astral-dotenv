@@ -485,8 +485,8 @@ expand to the value of `NAME`.
 | `HOST=` | Empty string | `localhost` |
 | `HOST=example.org` | `example.org` | `example.org` |
 
-Using a fallback does not assign a value to `NAME`. An explicit fallback
-takes precedence over the [undefined variables extension][_Extensions: Undefined variables_].
+An explicit fallback takes precedence over the
+[undefined variables extension][_Extensions: Undefined variables_].
 
 An unused fallback MUST still match the grammar, but does not count
 toward the [resource limits](#resource-limits).
