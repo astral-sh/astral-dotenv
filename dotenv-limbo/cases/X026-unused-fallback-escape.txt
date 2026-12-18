@@ -1,0 +1,8 @@
++++
+description = "An invalid escape in an unused fallback is still a parse error."
+extensions = ["fallbacks"]
+expected = "FAILURE"
++++
+
+A=ok
+B="${A:-\q}"

@@ -50,8 +50,8 @@ mod parser;
 pub use env::{Env, IntoIter, Iter, Value};
 pub use error::{FromStdError, ParseError, ParseErrorKind};
 
-/// How [`parse`] handles references to missing or
-/// [unassigned](Value::Unassigned) variables.
+/// How [`parse`] handles missing or [unassigned](Value::Unassigned) variables
+/// when a reference has no fallback.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum UndefinedVariables {
     /// Reject the reference with [`ParseErrorKind::UndefinedVariable`].
@@ -67,12 +67,14 @@ pub enum UndefinedVariables {
 /// use astral_dotenv::{Env, ParseOptions, UndefinedVariables, Value, parse};
 ///
 /// let options = ParseOptions {
+///     fallbacks: true,
 ///     lax_assignment: true,
 ///     undefined_variables: UndefinedVariables::Empty,
 ///     ..Default::default()
 /// };
 ///
-/// let env = parse("URL = https://example.com/$PATH_SUFFIX", &Env::default(), options)?;
+/// let input = "URL = https://${HOST:-example.com}/$PATH_SUFFIX";
+/// let env = parse(input, &Env::default(), options)?;
 /// assert_eq!(env.get("URL").and_then(Value::as_str), Some("https://example.com/"));
 /// # Ok::<(), astral_dotenv::ParseError>(())
 /// ```
@@ -80,6 +82,9 @@ pub enum UndefinedVariables {
 pub struct ParseOptions {
     /// Allow spaces and tabs on either side of `=`. Defaults to `false`.
     pub lax_assignment: bool,
+    /// Allow `${NAME-word}` for undefined variables and `${NAME:-word}` for
+    /// undefined or empty variables. Defaults to `false`.
+    pub fallbacks: bool,
     /// How to handle references to undefined variables.
     /// Defaults to [`UndefinedVariables::Error`].
     pub undefined_variables: UndefinedVariables,
@@ -95,6 +100,7 @@ impl Default for ParseOptions {
     fn default() -> Self {
         Self {
             lax_assignment: false,
+            fallbacks: false,
             undefined_variables: UndefinedVariables::Error,
             max_value_bytes: 1024 * 1024,
             max_total_bytes: 8 * 1024 * 1024,

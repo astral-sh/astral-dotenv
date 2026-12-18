@@ -1,0 +1,9 @@
++++
+description = "With both extensions enabled, only the reference without a fallback expands to the empty string."
+extensions = ["fallbacks", "undefined-variables"]
+
+[expected]
+RESULT = "/left/right"
++++
+
+RESULT="$MISSING/${MISSING-left}/${MISSING:-right}"

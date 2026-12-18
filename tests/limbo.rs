@@ -31,6 +31,7 @@ struct Case {
 #[derive(Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum Extension {
+    Fallbacks,
     LaxAssignment,
     UndefinedVariables,
 }
@@ -79,6 +80,7 @@ fn load_case(path: &Path, group: char) -> Result<LoadedCase, Box<dyn Error>> {
     let mut options = ParseOptions::default();
     for extension in case.extensions {
         match extension {
+            Extension::Fallbacks => options.fallbacks = true,
             Extension::LaxAssignment => options.lax_assignment = true,
             Extension::UndefinedVariables => {
                 options.undefined_variables = UndefinedVariables::Empty
@@ -168,7 +170,8 @@ fn limbo(group: char) {
 
 fn diagnostic(file: &str) -> String {
     let path = Path::new("dotenv-limbo/cases").join(file);
-    let (input, ambient, options, _) = load_case(&path, 'S').unwrap();
+    let group = file.chars().next().unwrap();
+    let (input, ambient, options, _) = load_case(&path, group).unwrap();
     let error = parse(&input, &ambient, options).unwrap_err();
     let span = error.span();
     let Ok(source) = str::from_utf8(&input) else {
@@ -311,5 +314,19 @@ fn expansion_diagnostics() {
       |
     1 | B=$A${A}
       |     ^^^^ bytes 4..8
+    ");
+
+    assert_snapshot!(diagnostic("X025-incomplete-fallback.txt"), @r#"
+    error[InvalidReference]: invalid variable reference at line 1, column 4
+      |
+    1 | A="${B:-value"
+      |    ^^^^^^^^^^ bytes 3..13
+    "#);
+
+    assert_snapshot!(diagnostic("X028-fallback-overflow.txt"), @"
+    error[ValueTooLong]: expanded value exceeds its byte limit at line 1, column 9
+      |
+    1 | A=x${B:-é}
+      |         ^ bytes 8..10
     ");
 }

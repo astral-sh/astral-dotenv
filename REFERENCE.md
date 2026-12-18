@@ -256,6 +256,9 @@ refer to the [_Variable_] `NAME`. In a [_Single-quoted Value_], `$` is literal.
 reference = "$" (variable / "{" variable "}")
 ```
 
+The [fallbacks extension][_Extensions: Fallbacks_] permits two additional
+forms of braced reference.
+
 In the source text of a bare or double-quoted value, each `$` MUST begin a
 complete `reference`. For example, `$`, `${`, `${}`, and `${FOO` are parse errors
 even when the [undefined variables extension][_Extensions: Undefined variables_]
@@ -376,9 +379,9 @@ For expansion, a variable is undefined if it has no preceding definition or if
 its most recent definition has no assignment (`FOO`). A variable assigned the
 empty string (`FOO=`) expands to the empty string.
 
-Referencing an undefined variable results in a parse error. However,
-implementations MAY choose to augment this behavior: see
-[_Extensions: Undefined variables_] for an acceptable extension.
+Referencing an undefined variable results in a parse error unless the
+reference supplies a [fallback][_Extensions: Fallbacks_] or the
+[undefined variables extension][_Extensions: Undefined variables_] is enabled.
 
 ### Redefinitions
 
@@ -457,6 +460,38 @@ Use of extensions is NOT RECOMMENDED.
 
 During [_Variable expansion_], implementations MAY substitute the empty string
 for an undefined variable instead of reporting a parse error.
+
+### Fallbacks
+
+[_Extensions: Fallbacks_]: #fallbacks
+
+Implementations MAY allow a braced reference to supply a fallback.
+
+- `${NAME-word}` expands to `word` if `NAME` is undefined.
+- `${NAME:-word}` expands to `word` if `NAME` is undefined or empty.
+
+Otherwise, both forms expand to the value of `NAME`. A fallback takes
+precedence over the [undefined variables extension][_Extensions: Undefined variables_]
+and never assigns to `NAME`.
+
+```abnf
+reference =/ "${" variable ("-" / ":-") fallback "}"
+fallback  = *(bare-char / double-quoted-char / newline)
+```
+
+The first `}` ends the fallback. In a [_Bare Value_], the fallback MUST
+contain only `bare-char`s. In a [_Double-quoted Value_], it MUST contain
+only `double-quoted-char`s and `newline`s. A fallback may be empty and
+MUST NOT contain variable references.
+
+These syntax rules apply even when the fallback is unused. Only the
+selected text counts toward the [resource limits](#resource-limits).
+
+```shell
+HOST=
+FIRST=${HOST-localhost}    # empty string
+SECOND=${HOST:-localhost}  # localhost
+```
 
 ### Lax assignment
 

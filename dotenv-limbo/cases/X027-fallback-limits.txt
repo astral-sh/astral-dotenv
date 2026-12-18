@@ -1,0 +1,16 @@
++++
+description = "Only the selected text counts toward the limits. The two values take five bytes in total."
+extensions = ["fallbacks"]
+max_value_bytes = 3
+max_total_bytes = 5
+
+[ambient]
+A = "ok"
+
+[expected]
+B = "ok"
+C = "é\n"
++++
+
+B="${A:-unused\ntext}"
+C="${MISSING:-é\n}"

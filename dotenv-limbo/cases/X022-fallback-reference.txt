@@ -1,0 +1,8 @@
++++
+description = "A fallback cannot contain a variable reference."
+extensions = ["fallbacks"]
+expected = "FAILURE"
++++
+
+A=one
+B=${MISSING:-$A}

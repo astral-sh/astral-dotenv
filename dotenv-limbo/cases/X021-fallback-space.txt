@@ -1,0 +1,7 @@
++++
+description = "Lax assignment still forbids spaces inside a bare fallback."
+extensions = ["fallbacks", "lax-assignment"]
+expected = "FAILURE"
++++
+
+A = ${B:-two words}

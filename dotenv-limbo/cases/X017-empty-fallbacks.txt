@@ -1,0 +1,11 @@
++++
+description = "Both `${MISSING-}` and `${MISSING:-}` expand to the empty string."
+extensions = ["fallbacks"]
+
+[expected]
+LEFT = ""
+RIGHT = ""
++++
+
+LEFT=${MISSING-}
+RIGHT=${MISSING:-}

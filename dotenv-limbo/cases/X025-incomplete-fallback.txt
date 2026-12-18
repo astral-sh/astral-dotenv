@@ -1,0 +1,7 @@
++++
+description = "The closing quote cannot end a fallback that lacks a closing brace."
+extensions = ["fallbacks"]
+expected = "FAILURE"
++++
+
+A="${B:-value"

@@ -1,0 +1,19 @@
++++
+description = "After the bare `A`, both operators use their fallbacks even though `A` has an ambient value."
+extensions = ["fallbacks"]
+
+[ambient]
+A = "ambient"
+
+[expected]
+BEFORE = "ambient"
+AFTER = "file"
+A = { unassigned = true }
+MASKED = "left/right"
++++
+
+BEFORE=${A-fallback}
+A=file
+AFTER=${A:-fallback}
+A
+MASKED=${A-left}/${A:-right}

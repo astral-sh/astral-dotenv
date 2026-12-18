@@ -1,0 +1,19 @@
++++
+description = "Both operators use the fallback when `A` is undefined. Only `:-` uses it when `A` is empty."
+extensions = ["fallbacks"]
+
+[expected]
+ABSENT = "left/right"
+UNASSIGNED = "left/right"
+EMPTY = "/right"
+ASSIGNED = "set/set"
+A = "set"
++++
+
+ABSENT=${A-left}/${A:-right}
+A
+UNASSIGNED=${A-left}/${A:-right}
+A=
+EMPTY="${A-left}/${A:-right}"
+A=set
+ASSIGNED="${A-left}/${A:-right}"
