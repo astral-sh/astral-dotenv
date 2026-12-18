@@ -256,8 +256,7 @@ refer to the [_Variable_] `NAME`. In a [_Single-quoted Value_], `$` is literal.
 reference = "$" (variable / "{" variable "}")
 ```
 
-The [fallbacks extension][_Extensions: Fallbacks_] permits two additional
-forms of braced reference.
+See [_Extensions: Fallbacks_] for `${NAME-word}` and `${NAME:-word}`.
 
 In the source text of a bare or double-quoted value, each `$` MUST begin a
 complete `reference`. For example, `$`, `${`, `${}`, and `${FOO` are parse errors
@@ -465,33 +464,32 @@ for an undefined variable instead of reporting a parse error.
 
 [_Extensions: Fallbacks_]: #fallbacks
 
-Implementations MAY allow a braced reference to supply a fallback.
-
-- `${NAME-word}` expands to `word` if `NAME` is undefined.
-- `${NAME:-word}` expands to `word` if `NAME` is undefined or empty.
-
-Otherwise, both forms expand to the value of `NAME`. A fallback takes
-precedence over the [undefined variables extension][_Extensions: Undefined variables_]
-and never assigns to `NAME`.
+Implementations MAY extend `reference` with `bare-fallback` in a [_Bare Value_]
+and `quoted-fallback` in a [_Double-quoted Value_].
 
 ```abnf
-reference =/ "${" variable ("-" / ":-") fallback "}"
-fallback  = *(bare-char / double-quoted-char / newline)
+bare-fallback   = fallback-start *(fallback-char / backslash) "}"
+quoted-fallback = fallback-start *(fallback-char / WSP / "'" / double-escape / newline) "}"
+fallback-start  = "${" variable ("-" / ":-")
+fallback-char   = "!" / "#" / %x25-26 / %x28-5B / %x5D-7C / "~" / non-ascii
 ```
 
-The first `}` ends the fallback. In a [_Bare Value_], the fallback MUST
-contain only `bare-char`s. In a [_Double-quoted Value_], it MUST contain
-only `double-quoted-char`s and `newline`s. A fallback may be empty and
-MUST NOT contain variable references.
+The fallback (`word`) may be empty and cannot contain variable references.
+`${NAME-word}` uses the fallback only if `NAME` is undefined. `${NAME:-word}`
+also uses it if `NAME` is assigned the empty string. Otherwise, both forms
+expand to the value of `NAME`.
 
-These syntax rules apply even when the fallback is unused. Only the
-selected text counts toward the [resource limits](#resource-limits).
+| Definition | `${HOST-localhost}` | `${HOST:-localhost}` |
+| --- | --- | --- |
+| `HOST` | `localhost` | `localhost` |
+| `HOST=` | Empty string | `localhost` |
+| `HOST=example.org` | `example.org` | `example.org` |
 
-```shell
-HOST=
-FIRST=${HOST-localhost}    # empty string
-SECOND=${HOST:-localhost}  # localhost
-```
+Using a fallback does not assign a value to `NAME`. An explicit fallback
+takes precedence over the [undefined variables extension][_Extensions: Undefined variables_].
+
+An unused fallback MUST still match the grammar, but does not count
+toward the [resource limits](#resource-limits).
 
 ### Lax assignment
 
