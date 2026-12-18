@@ -213,6 +213,13 @@ fn source_locations() {
       |    ^ bytes 3..5
     ");
 
+    assert_snapshot!(diagnostic("S061-export-assignment-space.txt"), @"
+    error[ExpectedEndOfRecord]: expected the end of a definition at line 1, column 13
+      |
+    1 | export NAME =value
+      |             ^ bytes 12..13
+    ");
+
     assert_snapshot!(diagnostic("S023-open-double-quote.txt"), @r#"
     error[UnterminatedQuote]: unterminated quoted value at line 2, column 3
       |

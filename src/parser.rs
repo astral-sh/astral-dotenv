@@ -118,10 +118,20 @@ impl<'a> Parser<'a> {
     }
 
     fn definition(&mut self) -> Result<(), ParseError> {
-        let name = self
+        let mut name = self
             .variable()
             .ok_or_else(|| self.unexpected(Kind::ExpectedVariable))?;
-        let after_name = self.skip_space();
+        let mut after_name = self.skip_space();
+
+        // `export` is a variable name when no other name follows it.
+        if after_name
+            && name == "export"
+            && let Some(variable) = self.variable()
+        {
+            name = variable;
+            after_name = self.skip_space();
+        }
+
         let value = if (!after_name || self.options.lax_assignment) && self.eat(b'=') {
             Value::Assigned(self.assignment()?)
         } else {

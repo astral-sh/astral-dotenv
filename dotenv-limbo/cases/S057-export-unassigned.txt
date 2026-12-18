@@ -1,0 +1,9 @@
++++
+description = "`export TOKEN` leaves `TOKEN` unassigned even if it had a value."
+
+[expected]
+TOKEN = { unassigned = true }
++++
+
+TOKEN=secret
+export TOKEN # no assignment

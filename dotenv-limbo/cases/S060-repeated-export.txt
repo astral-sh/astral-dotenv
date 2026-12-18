@@ -1,0 +1,6 @@
++++
+description = "A definition can have only one `export` prefix."
+expected = "FAILURE"
++++
+
+export export NAME=value
