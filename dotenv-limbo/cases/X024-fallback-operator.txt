@@ -1,6 +1,6 @@
 +++
 description = "The fallbacks extension does not support the assignment operator `:=`."
-extensions = ["fallbacks"]
+extensions = ["fallbacks", "undefined-variables"]
 expected = "FAILURE"
 +++
 

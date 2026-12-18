@@ -1,0 +1,7 @@
++++
+description = "A bare fallback cannot contain double quotes."
+extensions = ["fallbacks"]
+expected = "FAILURE"
++++
+
+A=${B:-"value"}

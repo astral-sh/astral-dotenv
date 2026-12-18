@@ -5,4 +5,4 @@ expected = "FAILURE"
 +++
 
 A=one
-B=${MISSING:-$A}
+B="${MISSING:-$A}"

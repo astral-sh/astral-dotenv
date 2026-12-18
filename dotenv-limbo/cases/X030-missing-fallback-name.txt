@@ -1,0 +1,7 @@
++++
+description = "`${:-value}` lacks a variable name."
+extensions = ["fallbacks"]
+expected = "FAILURE"
++++
+
+A=${:-value}

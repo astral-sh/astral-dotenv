@@ -4,15 +4,18 @@ extensions = ["fallbacks"]
 
 [ambient]
 A = "ambient"
+B = ""
 
 [expected]
 BEFORE = "ambient"
+EMPTY = "/right"
 AFTER = "file"
 A = { unassigned = true }
 MASKED = "left/right"
 +++
 
 BEFORE=${A-fallback}
+EMPTY=${B-left}/${B:-right}
 A=file
 AFTER=${A:-fallback}
 A

@@ -1,0 +1,9 @@
++++
+description = "The two fallbacks expand to three bytes in total."
+extensions = ["fallbacks"]
+max_total_bytes = 2
+expected = "FAILURE"
++++
+
+A=${MISSING:-ab}
+B=${MISSING-c}

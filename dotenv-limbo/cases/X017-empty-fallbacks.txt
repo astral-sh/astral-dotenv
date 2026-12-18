@@ -1,11 +1,9 @@
 +++
-description = "Both `${MISSING-}` and `${MISSING:-}` expand to the empty string."
-extensions = ["fallbacks"]
+description = "Both fallbacks are empty. Only the outer braces remain."
+extensions = ["fallbacks", "lax-assignment"]
 
 [expected]
-LEFT = ""
-RIGHT = ""
+RESULT = "{}"
 +++
 
-LEFT=${MISSING-}
-RIGHT=${MISSING:-}
+RESULT = {${MISSING-}${MISSING:-}}

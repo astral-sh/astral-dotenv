@@ -1,0 +1,7 @@
++++
+description = "A bare fallback requires a closing `}`."
+extensions = ["fallbacks"]
+expected = "FAILURE"
++++
+
+A=${B:-value
