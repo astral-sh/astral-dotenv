@@ -1,0 +1,6 @@
++++
+description = "A bare value cannot contain a double quote."
+expected = "FAILURE"
++++
+
+NAME=foo"bar"

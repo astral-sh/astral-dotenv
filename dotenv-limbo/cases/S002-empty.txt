@@ -1,6 +1,9 @@
 +++
 description = "An empty file defines no variables."
 
+[ambient]
+HOME = "/tmp"
+
 [expected]
 +++
 

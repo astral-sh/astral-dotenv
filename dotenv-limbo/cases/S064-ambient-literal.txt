@@ -1,0 +1,15 @@
++++
+description = "Dollar signs, quotes, backslashes and spaces in `$TEXT` survive expansion verbatim."
+
+[ambient]
+TEXT = '$NAME "quoted" \n # tail'
+
+[expected]
+QUOTED = '$NAME "quoted" \n # tail'
+SINGLE = '$TEXT ${TEXT}'
+TEXT = '$NAME "quoted" \n # tail'
++++
+
+QUOTED="${TEXT}"
+SINGLE='$TEXT ${TEXT}'
+TEXT=$TEXT

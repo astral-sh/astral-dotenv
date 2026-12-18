@@ -1,0 +1,10 @@
++++
+description = "Expanding the ambient `A` twice in `B` takes four bytes, exceeding the three-byte limit."
+max_value_bytes = 3
+expected = "FAILURE"
+
+[ambient]
+A = "é"
++++
+
+B=$A${A}

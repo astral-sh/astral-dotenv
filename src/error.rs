@@ -3,6 +3,27 @@ use std::ops::Range;
 
 use memchr::{memchr_iter, memrchr};
 
+/// A failure to read the process environment with [`Env::from_std`](crate::Env::from_std).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum FromStdError {
+    /// A variable name isn't valid Unicode.
+    NonUnicodeName,
+    /// A variable value isn't valid Unicode.
+    NonUnicodeValue,
+}
+
+impl fmt::Display for FromStdError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::NonUnicodeName => "environment variable name is not valid Unicode",
+            Self::NonUnicodeValue => "environment variable value is not valid Unicode",
+        })
+    }
+}
+
+impl std::error::Error for FromStdError {}
+
 /// The reason [`parse`](crate::parse) failed.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
@@ -35,10 +56,10 @@ pub enum ParseErrorKind {
 /// The error retains no source text or expanded values.
 ///
 /// ```
-/// use astral_dotenv::{ParseErrorKind, parse};
+/// use astral_dotenv::{Env, ParseErrorKind, parse};
 ///
 /// let data = "A=ok\nB=é$MISSING";
-/// let error = parse(data, Default::default()).unwrap_err();
+/// let error = parse(data, &Env::default(), Default::default()).unwrap_err();
 ///
 /// assert_eq!(error.kind(), ParseErrorKind::UndefinedVariable);
 /// assert_eq!(&data[error.span()], "$MISSING");

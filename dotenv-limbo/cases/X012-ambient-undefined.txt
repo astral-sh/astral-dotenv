@@ -1,0 +1,16 @@
++++
+description = "The bare `A` in the file and the unassigned ambient `B` both expand to the empty string."
+extensions = ["undefined-variables"]
+
+[ambient]
+A = "ambient"
+B = { unassigned = true }
+C = "present"
+
+[expected]
+A = { unassigned = true }
+RESULT = "::present"
++++
+
+A
+RESULT="$A:$B:$C"

@@ -1,0 +1,9 @@
++++
+description = "`${A}` is undefined because the ambient definition of `A` has no assignment."
+expected = "FAILURE"
+
+[ambient]
+A = { unassigned = true }
++++
+
+B=${A}

@@ -1,16 +1,17 @@
-//! Parse dotenv (`.env`) files without reading or changing the process environment.
+//! Parse dotenv (`.env`) files.
 //!
 //! [`parse`] reads definitions in file order. In bare and double-quoted values,
-//! `$NAME` and `${NAME}` expand to the most recent value of `NAME` in the file.
-//! In single quotes, `$` is literal.
+//! `$NAME` and `${NAME}` refer to the most recent definition of `NAME` in the file.
+//! If the file hasn't yet defined `NAME`, [`parse`] looks it up in the ambient
+//! [`Env`]. In single quotes, `$` is literal.
 //!
 //! Here, the last line leaves `HOST` unassigned without changing `URL`.
 //!
 //! ```
-//! use astral_dotenv::{Value, parse};
+//! use astral_dotenv::{Env, Value, parse};
 //!
 //! let data = "HOST=localhost\nURL=https://$HOST\nHOST\n";
-//! let env = parse(data, Default::default())?;
+//! let env = parse(data, &Env::default(), Default::default())?;
 //!
 //! assert_eq!(env.get("URL").and_then(Value::as_str), Some("https://localhost"));
 //! assert_eq!(env.get("HOST"), Some(&Value::Unassigned));
@@ -19,15 +20,17 @@
 //!
 //! # Passing assignments to a child process
 //!
+//! [`Env::from_std`] makes the parent's environment available for expansion.
 //! This example skips unassigned variables, so the child can inherit them
 //! from the parent.
 //!
 //! ```no_run
 //! use std::process::Command;
 //!
-//! use astral_dotenv::{Value, parse};
+//! use astral_dotenv::{Env, Value, parse};
 //!
-//! let env = parse(std::fs::read(".env")?, Default::default())?;
+//! let ambient = Env::from_std()?;
+//! let env = parse(std::fs::read(".env")?, &ambient, Default::default())?;
 //! let mut command = Command::new("my-app");
 //!
 //! for (name, value) in &env {
@@ -45,7 +48,7 @@ mod error;
 mod parser;
 
 pub use env::{Env, IntoIter, Iter, Value};
-pub use error::{ParseError, ParseErrorKind};
+pub use error::{FromStdError, ParseError, ParseErrorKind};
 
 /// How [`parse`] handles references to missing or
 /// [unassigned](Value::Unassigned) variables.
@@ -61,7 +64,7 @@ pub enum UndefinedVariables {
 /// Extensions and resource limits for [`parse`].
 ///
 /// ```
-/// use astral_dotenv::{ParseOptions, UndefinedVariables, Value, parse};
+/// use astral_dotenv::{Env, ParseOptions, UndefinedVariables, Value, parse};
 ///
 /// let options = ParseOptions {
 ///     lax_assignment: true,
@@ -69,7 +72,7 @@ pub enum UndefinedVariables {
 ///     ..Default::default()
 /// };
 ///
-/// let env = parse("URL = https://example.com/$PATH_SUFFIX", options)?;
+/// let env = parse("URL = https://example.com/$PATH_SUFFIX", &Env::default(), options)?;
 /// assert_eq!(env.get("URL").and_then(Value::as_str), Some("https://example.com/"));
 /// # Ok::<(), astral_dotenv::ParseError>(())
 /// ```
@@ -101,11 +104,19 @@ impl Default for ParseOptions {
 
 /// Parses a UTF-8 dotenv file into an owned [`Env`].
 ///
+/// Only names defined in `input` appear in the result. Pass [`Env::default()`]
+/// for an empty ambient environment or [`Env::from_std()`] to expand references
+/// against the current process's environment.
+///
 /// # Errors
 ///
 /// Returns a [`ParseError`] for invalid UTF-8, syntax errors, or values that
 /// exceed the limits in [`ParseOptions`]. By default, references to
 /// [undefined variables](UndefinedVariables) are also errors.
-pub fn parse(data: impl AsRef<[u8]>, options: ParseOptions) -> Result<Env, ParseError> {
-    parser::parse(data.as_ref(), options)
+pub fn parse(
+    input: impl AsRef<[u8]>,
+    ambient: &Env,
+    options: ParseOptions,
+) -> Result<Env, ParseError> {
+    parser::parse(input.as_ref(), ambient, options)
 }

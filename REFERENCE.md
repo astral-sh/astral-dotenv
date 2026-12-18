@@ -20,6 +20,8 @@ extended by [RFC 7405].
 
 ## Syntax
 
+[_Syntax_]: #syntax
+
 ### File contents
 
 A dotenv file is a valid UTF-8 file. A dotenv file MAY begin with a UTF-8 BOM.
@@ -265,12 +267,49 @@ value of `HOST`.
 
 ## Semantics
 
+### Interpretation
+
+[_Interpretation_]: #interpretation
+
+Interpreting a dotenv is the process of turning an input matching the [_Syntax_]
+above into an [_Environment_].
+
+Interpretation begins with two inputs:
+
+- The dotenv input itself
+- Zero or more [_Ambient definitions_]
+
+When interpreted using the rules below, these inputs produce a final [_Environment_],
+or an appropriate error.
+
+The resulting [_Environment_] does not contain any [_Variable_]s that were only present ambiently.
+In other words, a [_Variable_] must be defined through the dotfile input to be present
+in the output [_Environment_], even if the variable's [_Value_] is derived from one or more
+[_Ambient definitions_].
+
+### Ambient definitions
+
+[_Ambient definitions_]: #ambient-definitions
+
+Ambient definitions are [_Variable_]s and their evaluated [_Value_]s that are supplied by
+the caller during [_Interpretation_].
+
+Ambient definitions can be thought of as an input [_Environment_], i.e. are unique
+by variable.
+
 ### Definition order
 
-A [_Variable_] may be defined more than once. Definitions are processed in
-file order, i.e. from top to bottom, and the last definition of a variable
-determines its final value (including no value, if the definition
-lacks an assignment).
+[_Definition order_]: #definition-order
+
+A [_Variable_] may be defined more than once.
+
+Definitions are processed in the following order:
+
+1. [_Ambient definitions_]
+2. Input order, i.e. from top to bottom
+
+The last [_Definition_] of a [_Variable_] determines its final value, including no value
+if the definition lacks an assignment.
 
 ### Value evaluation
 
@@ -321,8 +360,9 @@ LITERAL='$FOO'
 [_Variable expansion_]: #variable-expansion
 
 Variable names are case-sensitive. Each reference expands to the value from
-the last [_Definition_] of that name earlier in the same file. Implementations
-MUST NOT expand the substituted text again.
+the last [_Definition_] (in [_Definition order_]) of that name earlier in the current interpretation.
+
+Implementations MUST NOT expand the substituted text again.
 
 In the following example, `MESSAGE` has the value `Hello, $NAME`.
 
@@ -358,7 +398,18 @@ BAR=$FOO
 FOO
 ```
 
-A dotenv parser should produce two final definitions from this: `(FOO=<NONE>, BAR=first-second)`.
+A dotenv parser should produce an [_Environment_] containing
+two final definitions from this: `(FOO=<NONE>, BAR=first-second)`.
+
+### Environment
+
+[_Environment_]: #environment
+
+An environment is a mapping of unique [_Variable_]s to their expanded
+values (per the rules above).
+
+An expanded value may itself be undefined, such as in the redefinition example
+above (where a final bare `FOO` evaluates to `FOO=<NONE>`).
 
 ## Parse errors
 
@@ -383,6 +434,9 @@ are RECOMMENDED:
 
 - A maximum of 1 MiB per evaluated value
 - A maximum of 8 MiB across all evaluated values, including those within superseded definitions
+
+Ambient definitions are already fully evaluated, and therefore do not count towards either limit above.
+Their contents count towards both limits only when expanded into a [_Value_] in the dotenv input.
 
 Both limits are measured in bytes of UTF-8 text after escape processing and
 variable expansion.

@@ -1,0 +1,13 @@
++++
+description = "`A=` replaces the ambient value of `A` with the empty string."
+
+[ambient]
+A = "ambient"
+
+[expected]
+A = ""
+B = "<>"
++++
+
+A=
+B=<$A>

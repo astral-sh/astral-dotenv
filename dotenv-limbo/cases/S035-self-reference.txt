@@ -1,6 +1,6 @@
 +++
-description = "`A=$A` is invalid when `A` has no previous definition."
+description = "`PATH=$PATH:/bin` requires a previous definition of `PATH`."
 expected = "FAILURE"
 +++
 
-A=$A
+PATH=$PATH:/bin

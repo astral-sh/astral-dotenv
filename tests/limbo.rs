@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 
 use annotate_snippets::{AnnotationKind, Level, Renderer, Snippet};
-use astral_dotenv::{ParseOptions, UndefinedVariables, Value, parse};
+use astral_dotenv::{Env, ParseOptions, UndefinedVariables, Value, parse};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use insta::assert_snapshot;
@@ -23,6 +23,8 @@ struct Case {
     extensions: Vec<Extension>,
     max_value_bytes: Option<usize>,
     max_total_bytes: Option<usize>,
+    #[serde(default)]
+    ambient: BTreeMap<String, CaseValue>,
     expected: Expected,
 }
 
@@ -38,17 +40,27 @@ enum Expected {
     #[serde(rename = "FAILURE")]
     Failure,
     #[serde(untagged)]
-    Definitions(BTreeMap<String, ExpectedValue>),
+    Definitions(BTreeMap<String, CaseValue>),
 }
 
 #[derive(Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
-enum ExpectedValue {
+enum CaseValue {
     Assigned(String),
     Unassigned { unassigned: bool },
 }
 
-type LoadedCase = (Vec<u8>, ParseOptions, Expected);
+impl CaseValue {
+    fn into_value(self) -> Result<Value, &'static str> {
+        match self {
+            Self::Assigned(value) => Ok(Value::Assigned(value)),
+            Self::Unassigned { unassigned: true } => Ok(Value::Unassigned),
+            Self::Unassigned { unassigned: false } => Err("the unassigned marker must be true"),
+        }
+    }
+}
+
+type LoadedCase = (Vec<u8>, Env, ParseOptions, Expected);
 
 fn load_case(path: &Path, group: char) -> Result<LoadedCase, Box<dyn Error>> {
     let source = fs::read_to_string(path)?;
@@ -80,17 +92,23 @@ fn load_case(path: &Path, group: char) -> Result<LoadedCase, Box<dyn Error>> {
         options.max_total_bytes = limit;
     }
 
+    let ambient = case
+        .ambient
+        .into_iter()
+        .map(|(name, value)| value.into_value().map(|value| (name, value)))
+        .collect::<Result<Env, _>>()?;
+
     let input = if case.base64 {
         STANDARD.decode(body.strip_suffix('\n').unwrap_or(body))?
     } else {
         body.as_bytes().to_vec()
     };
-    Ok((input, options, case.expected))
+    Ok((input, ambient, options, case.expected))
 }
 
 fn run_case(path: &Path, group: char) -> Result<(), Box<dyn Error>> {
-    let (input, options, expected) = load_case(path, group)?;
-    let result = parse(input, options);
+    let (input, ambient, options, expected) = load_case(path, group)?;
+    let result = parse(input, &ambient, options);
     match expected {
         Expected::Failure => {
             if result.is_ok() {
@@ -101,13 +119,7 @@ fn run_case(path: &Path, group: char) -> Result<(), Box<dyn Error>> {
             let env = result?;
             assert_eq!(env.len(), definitions.len(), "{}", path.display());
             for (name, value) in definitions {
-                let expected = match value {
-                    ExpectedValue::Assigned(value) => Value::Assigned(value),
-                    ExpectedValue::Unassigned { unassigned: true } => Value::Unassigned,
-                    ExpectedValue::Unassigned { unassigned: false } => {
-                        return Err("the unassigned marker must be true".into());
-                    }
-                };
+                let expected = value.into_value()?;
                 assert_eq!(
                     env.get(&name),
                     Some(&expected),
@@ -156,8 +168,8 @@ fn limbo(group: char) {
 
 fn diagnostic(file: &str) -> String {
     let path = Path::new("dotenv-limbo/cases").join(file);
-    let (input, options, _) = load_case(&path, 'S').unwrap();
-    let error = parse(&input, options).unwrap_err();
+    let (input, ambient, options, _) = load_case(&path, 'S').unwrap();
+    let error = parse(&input, &ambient, options).unwrap_err();
     let span = error.span();
     let Ok(source) = str::from_utf8(&input) else {
         // Lossy decoding would change the byte offsets.
@@ -284,5 +296,20 @@ fn expansion_diagnostics() {
     2 | A=c
     3 | B=$A
       |   ^^ bytes 11..13
+    ");
+
+    assert_snapshot!(diagnostic("S067-ambient-masked.txt"), @"
+    error[UndefinedVariable]: reference to an undefined variable at line 2, column 3
+      |
+    1 | A
+    2 | B=$A
+      |   ^^ bytes 4..6
+    ");
+
+    assert_snapshot!(diagnostic("S070-ambient-value-limit.txt"), @"
+    error[ValueTooLong]: expanded value exceeds its byte limit at line 1, column 5
+      |
+    1 | B=$A${A}
+      |     ^^^^ bytes 4..8
     ");
 }

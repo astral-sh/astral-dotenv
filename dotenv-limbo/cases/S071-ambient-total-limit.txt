@@ -1,0 +1,11 @@
++++
+description = "The slash and two expansions of `$A` take five bytes, exceeding the four-byte limit."
+max_total_bytes = 4
+expected = "FAILURE"
+
+[ambient]
+A = "ab"
++++
+
+B=$A
+C=/$A

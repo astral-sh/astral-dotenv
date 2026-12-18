@@ -1,0 +1,10 @@
++++
+description = "A bare `A` leaves `$A` undefined even when `A` has an ambient value."
+expected = "FAILURE"
+
+[ambient]
+A = "ambient"
++++
+
+A
+B=$A

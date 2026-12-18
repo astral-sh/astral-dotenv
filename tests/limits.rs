@@ -1,6 +1,6 @@
 //! Check the default resource limits with small inputs that expand repeatedly.
 
-use astral_dotenv::{ParseErrorKind, parse};
+use astral_dotenv::{Env, ParseErrorKind, parse};
 use test_case::test_case;
 
 #[test_case("A=$A!", ParseErrorKind::ValueTooLong; "one MiB per value")]
@@ -12,7 +12,7 @@ fn default_limits(suffix: impl AsRef<str>, kind: ParseErrorKind) {
     input.push_str(&"A=$A$A\n".repeat(20));
     input.push_str(suffix.as_ref());
 
-    let error = parse(&input, Default::default()).unwrap_err();
+    let error = parse(&input, &Env::default(), Default::default()).unwrap_err();
     assert_eq!(error.kind(), kind);
     assert_eq!(error.span(), input.len() - 1..input.len());
 }
