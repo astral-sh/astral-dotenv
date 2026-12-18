@@ -488,9 +488,6 @@ expand to the value of `NAME`.
 An explicit fallback takes precedence over the
 [undefined variables extension][_Extensions: Undefined variables_].
 
-An unused fallback MUST still match the grammar, but does not count
-toward the [resource limits](#resource-limits).
-
 ### Lax assignment
 
 [_Extensions: Lax assignment_]: #lax-assignment
