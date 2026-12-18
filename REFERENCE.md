@@ -475,9 +475,11 @@ fallback-char   = "!" / "#" / %x25-26 / %x28-5B / %x5D-7C / "~" / non-ascii
 ```
 
 The fallback (`word`) may be empty and cannot contain variable references.
+
 `${NAME-word}` uses the fallback only if `NAME` is undefined. `${NAME:-word}`
-also uses it if `NAME` is assigned the empty string. Otherwise, both forms
-expand to the value of `NAME`.
+also uses it if `NAME` is assigned the empty string.
+
+Otherwise, both forms expand to the value of `NAME`.
 
 | Definition | `${HOST-localhost}` | `${HOST:-localhost}` |
 | --- | --- | --- |
