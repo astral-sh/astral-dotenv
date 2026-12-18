@@ -25,7 +25,7 @@ dotenv file variants.
 
 Unlike some dotenv parsers, astral-dotenv does not provide a "one-shot" API for setting
 the current process's environment based on the input. Users must explicitly do this
-(see [caveats]) _or_ explicitly spawn a child process with the new environment.
+(see [caveats](#caveats)) _or_ explicitly spawn a child process with the new environment.
 
 ```rust
 use astral_dotenv::{Value, parse};
