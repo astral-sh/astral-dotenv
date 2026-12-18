@@ -1,0 +1,9 @@
++++
+description = "An empty fallback leaves the surrounding braces intact."
+extensions = ["fallbacks", "lax-assignment"]
+
+[expected]
+RESULT = "{}"
++++
+
+RESULT = {${MISSING:-}}

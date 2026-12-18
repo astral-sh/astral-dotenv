@@ -1,0 +1,8 @@
++++
+description = "Using a fallback leaves `MISSING` undefined, so the next reference fails."
+extensions = ["fallbacks"]
+expected = "FAILURE"
++++
+
+A=${MISSING:-fallback}
+B=$MISSING

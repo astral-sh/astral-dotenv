@@ -173,18 +173,42 @@ impl<'a> Parser<'a> {
 
         let mut output = String::new();
         loop {
+            self.literal(style, Some(&mut output), false)?;
+            match (style, self.peek()) {
+                (Style::Bare, None | Some(b' ' | b'\t' | b'\r' | b'\n')) => break,
+                (Style::Single, Some(b'\'')) | (Style::Double, Some(b'"')) => {
+                    self.pos += 1;
+                    break;
+                }
+                (_, None) => return Err(self.error(Kind::UnterminatedQuote, start..self.pos)),
+                (_, Some(b'$')) => self.reference(style, &mut output)?,
+                _ => return Err(self.unexpected(Kind::ExpectedEndOfRecord)),
+            }
+        }
+        Ok(output)
+    }
+
+    fn literal(
+        &mut self,
+        style: Style,
+        mut output: Option<&mut String>,
+        in_fallback: bool,
+    ) -> Result<(), ParseError> {
+        loop {
             // Only ASCII bytes can end a literal run, so the endpoints
             // of each run are always UTF-8 character boundaries.
             let literal = self.pos;
             while let Some(byte) = self.peek() {
-                if style.is_special(byte) {
+                if style.is_special(byte) || (in_fallback && byte == b'}') {
                     break;
                 }
                 self.pos += 1;
             }
-            if self.pos != literal {
+            if self.pos != literal
+                && let Some(output) = output.as_deref_mut()
+            {
                 let text = &self.source[literal..self.pos];
-                self.append(&mut output, text, |remaining| {
+                self.append(output, text, |remaining| {
                     // The first excess byte may be inside a multibyte character.
                     let start = text.floor_char_boundary(remaining);
                     let end = text.ceil_char_boundary(remaining + 1);
@@ -193,46 +217,62 @@ impl<'a> Parser<'a> {
             }
 
             let at = self.pos;
-            let text = match (style, self.peek()) {
-                (Style::Bare, None | Some(b' ' | b'\t' | b'\r' | b'\n')) => break,
-                (Style::Single, Some(b'\'')) | (Style::Double, Some(b'"')) => {
-                    self.pos += 1;
-                    break;
-                }
-                (_, None) => return Err(self.error(Kind::UnterminatedQuote, start..self.pos)),
-                (_, Some(b'$')) => {
-                    let name = self.reference()?;
-                    // An unassigned name in the file masks its ambient value.
-                    let value = self.env.get(name).or_else(|| self.ambient.get(name));
-                    match value.and_then(Value::as_str) {
-                        Some(value) => value,
-                        None if self.options.undefined_variables == UndefinedVariables::Empty => "",
-                        None => return Err(self.error(Kind::UndefinedVariable, at..self.pos)),
-                    }
-                }
-                (_, Some(b'\\')) => self.escape(style)?,
-                (_, Some(b'\r')) if self.source[at..].starts_with("\r\n") => {
+            let text = match self.peek() {
+                Some(b'\\') => self.escape(style)?,
+                Some(b'\r') if style != Style::Bare && self.source[at..].starts_with("\r\n") => {
                     self.pos += 2;
                     "\r\n"
                 }
-                _ => return Err(self.unexpected(Kind::ExpectedEndOfRecord)),
+                _ => return Ok(()),
             };
-            self.append(&mut output, text, |_| at..self.pos)?;
+            if let Some(output) = output.as_deref_mut() {
+                self.append(output, text, |_| at..self.pos)?;
+            }
         }
-        Ok(output)
     }
 
-    fn reference(&mut self) -> Result<&'a str, ParseError> {
+    fn lookup(&self, name: &str) -> Option<&str> {
+        // An unassigned name in the file masks its ambient value.
+        self.env
+            .get(name)
+            .or_else(|| self.ambient.get(name))
+            .and_then(Value::as_str)
+    }
+
+    fn invalid_reference(&self, start: usize) -> ParseError {
+        self.error(Kind::InvalidReference, start..self.pos)
+    }
+
+    fn reference(&mut self, style: Style, output: &mut String) -> Result<(), ParseError> {
         let start = self.pos;
         self.pos += 1;
         let braced = self.eat(b'{');
         let name = self
             .variable()
-            .ok_or_else(|| self.error(Kind::InvalidReference, start..self.pos))?;
+            .ok_or_else(|| self.invalid_reference(start))?;
+
         if braced && !self.eat(b'}') {
-            return Err(self.error(Kind::InvalidReference, start..self.pos));
+            if !self.options.fallbacks || !self.eat(b':') || !self.eat(b'-') {
+                return Err(self.invalid_reference(start));
+            }
+
+            // Check the syntax even when the fallback contributes no bytes.
+            let use_fallback = self.lookup(name).is_none_or(str::is_empty);
+            self.literal(style, use_fallback.then_some(&mut *output), true)?;
+            if !self.eat(b'}') {
+                return Err(self.invalid_reference(start));
+            }
+            if use_fallback {
+                return Ok(());
+            }
         }
-        Ok(name)
+
+        let value = match self.lookup(name) {
+            Some(value) => value,
+            None if self.options.undefined_variables == UndefinedVariables::Empty => "",
+            None => return Err(self.error(Kind::UndefinedVariable, start..self.pos)),
+        };
+        self.append(output, value, |_| start..self.pos)
     }
 
     fn escape(&mut self, style: Style) -> Result<&'static str, ParseError> {

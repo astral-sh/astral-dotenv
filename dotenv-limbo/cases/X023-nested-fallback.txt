@@ -1,0 +1,8 @@
++++
+description = "Nested fallbacks are invalid even when the outer variable is set."
+extensions = ["fallbacks"]
+expected = "FAILURE"
++++
+
+A=one
+B=${A:-${B:-two}}

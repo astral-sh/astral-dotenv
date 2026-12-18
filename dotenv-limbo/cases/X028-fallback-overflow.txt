@@ -1,0 +1,8 @@
++++
+description = "The prefix and the two-byte fallback exceed the limit for a single value."
+extensions = ["fallbacks"]
+max_value_bytes = 2
+expected = "FAILURE"
++++
+
+A=x${B:-é}

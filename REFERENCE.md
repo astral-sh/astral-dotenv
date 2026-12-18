@@ -256,6 +256,8 @@ refer to the [_Variable_] `NAME`. In a [_Single-quoted Value_], `$` is literal.
 reference = "$" (variable / "{" variable "}")
 ```
 
+See [_Extensions: Fallbacks_] for `${NAME:-word}`.
+
 In the source text of a bare or double-quoted value, each `$` MUST begin a
 complete `reference`. For example, `$`, `${`, `${}`, and `${FOO` are parse errors
 even when the [undefined variables extension][_Extensions: Undefined variables_]
@@ -376,9 +378,9 @@ For expansion, a variable is undefined if it has no preceding definition or if
 its most recent definition has no assignment (`FOO`). A variable assigned the
 empty string (`FOO=`) expands to the empty string.
 
-Referencing an undefined variable results in a parse error. However,
-implementations MAY choose to augment this behavior: see
-[_Extensions: Undefined variables_] for an acceptable extension.
+Referencing an undefined variable results in a parse error unless the
+reference supplies a [fallback][_Extensions: Fallbacks_] or the
+[undefined variables extension][_Extensions: Undefined variables_] is enabled.
 
 ### Redefinitions
 
@@ -457,6 +459,35 @@ Use of extensions is NOT RECOMMENDED.
 
 During [_Variable expansion_], implementations MAY substitute the empty string
 for an undefined variable instead of reporting a parse error.
+
+### Fallbacks
+
+[_Extensions: Fallbacks_]: #fallbacks
+
+Implementations MAY extend `reference` with `bare-fallback` in a [_Bare Value_]
+and `quoted-fallback` in a [_Double-quoted Value_].
+
+```abnf
+bare-fallback   = fallback-start *(fallback-char / backslash) "}"
+quoted-fallback = fallback-start *(fallback-char / WSP / "'" / double-escape / newline) "}"
+fallback-start  = "${" variable ":-"
+fallback-char   = "!" / "#" / %x25-26 / %x28-5B / %x5D-7C / "~" / non-ascii
+```
+
+The fallback (`word`) may be empty and cannot contain variable references.
+
+`${NAME:-word}` expands to `word` if `NAME` is undefined or assigned the empty string.
+
+Otherwise, it expands to the value of `NAME`.
+
+| Definition | `${HOST:-localhost}` |
+| --- | --- |
+| `HOST` | `localhost` |
+| `HOST=` | `localhost` |
+| `HOST=example.org` | `example.org` |
+
+An explicit fallback takes precedence over the
+[undefined variables extension][_Extensions: Undefined variables_].
 
 ### Lax assignment
 

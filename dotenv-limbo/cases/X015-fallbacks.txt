@@ -1,0 +1,19 @@
++++
+description = "Missing, unassigned, and empty variables use the fallback."
+extensions = ["fallbacks"]
+
+[expected]
+ABSENT = "fallback"
+UNASSIGNED = "fallback"
+EMPTY = "fallback"
+ASSIGNED = "set"
+A = "set"
++++
+
+ABSENT=${A:-fallback}
+A
+UNASSIGNED=${A:-fallback}
+A=
+EMPTY="${A:-fallback}"
+A=set
+ASSIGNED="${A:-fallback}"

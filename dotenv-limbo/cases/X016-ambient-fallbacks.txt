@@ -1,0 +1,22 @@
++++
+description = "The bare `A` masks the ambient value, so `MASKED` uses the fallback."
+extensions = ["fallbacks"]
+
+[ambient]
+A = "ambient"
+B = ""
+
+[expected]
+BEFORE = "ambient"
+EMPTY = "fallback"
+AFTER = "file"
+A = { unassigned = true }
+MASKED = "fallback"
++++
+
+BEFORE=${A:-fallback}
+EMPTY=${B:-fallback}
+A=file
+AFTER=${A:-fallback}
+A
+MASKED=${A:-fallback}

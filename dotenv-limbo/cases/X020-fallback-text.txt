@@ -1,0 +1,18 @@
++++
+description = "A bare fallback keeps backslashes. A double-quoted fallback preserves spaces and newlines and interprets escapes."
+extensions = ["fallbacks"]
+
+[expected]
+BARE = 'C:\tmp#1/bin'
+QUOTED = "a \"quote\"\nline two\t!"
+SINGLE = '${A:-literal}'
+PLAIN = "set/set"
+A = "set"
++++
+
+BARE=${A:-C:\tmp#1}/bin
+QUOTED="${A:-a \"quote\"
+line two\t}!"
+SINGLE='${A:-literal}'
+A=${A:-set}
+PLAIN=${A}/$A
