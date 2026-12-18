@@ -1,0 +1,12 @@
++++
+description = "With lax assignment, both `export = one` and `export export = two` assign to `export`."
+extensions = ["lax-assignment"]
+
+[expected]
+export = "two"
+FIRST = "one"
++++
+
+export = one
+export FIRST = $export
+export export = two

@@ -1,0 +1,6 @@
++++
+description = "After `export`, `=` must still immediately follow the variable name."
+expected = "FAILURE"
++++
+
+export NAME =value

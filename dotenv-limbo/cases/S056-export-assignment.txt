@@ -1,0 +1,10 @@
++++
+description = "Spaces or tabs can separate `export` from the variable name."
+
+[expected]
+HOST = "localhost"
+URL = "https://localhost"
++++
+
+  export   HOST=localhost
+export	URL="https://$HOST"

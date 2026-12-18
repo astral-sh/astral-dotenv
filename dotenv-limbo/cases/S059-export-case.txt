@@ -1,0 +1,6 @@
++++
+description = "The `export` keyword must be lowercase."
+expected = "FAILURE"
++++
+
+EXPORT NAME=value

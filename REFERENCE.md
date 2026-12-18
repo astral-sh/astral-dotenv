@@ -81,10 +81,15 @@ line-char    = WSP / VCHAR / non-ascii
 
 A definition defines a [_Variable_], potentially assigning a [_Value_] to it.
 
+All definitions can be prefixed by an optional `export` keyword,
+which is equivalent to the same definition without `export`.
+
 The simplest definition defines a [_Variable_] without any assignment:
 
 ```shell
 FOO
+# equivalent
+export FOO
 ```
 
 All other assignments take the form `Variable=Value`, where
@@ -93,7 +98,7 @@ is a literal `=`.
 
 ```abnf
 definition-record = *WSP definition (*WSP / inline-comment)
-definition        = variable ["=" value]
+definition        = [%s"export" 1*WSP] variable ["=" value]
 ```
 
 Leading and trailing whitespace around a definition is ignored. For example:
@@ -101,6 +106,9 @@ Leading and trailing whitespace around a definition is ignored. For example:
 ```shell
 # assigns "bar" to FOO despite leading whitespace
     FOO=bar
+
+# equivalent
+export   FOO=bar
 ```
 
 In an assignment, `=` MUST immediately follow the variable. If a bare or

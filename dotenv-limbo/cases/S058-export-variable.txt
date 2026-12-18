@@ -1,0 +1,12 @@
++++
+description = "A variable can be named `export` even in a definition prefixed with `export`."
+
+[expected]
+export = { unassigned = true }
+exported = "one-two"
++++
+
+export=one
+export export=$export-two
+exported=$export
+export # no assignment
