@@ -1,0 +1,6 @@
++++
+description = "A bare value cannot contain a space."
+expected = "FAILURE"
++++
+
+FOO=foo bar
