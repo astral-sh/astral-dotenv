@@ -1,4 +1,8 @@
+use std::ffi::OsString;
+
 use indexmap::{IndexMap, map};
+
+use crate::FromStdError;
 
 /// A variable's value in an [`Env`].
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -20,14 +24,14 @@ impl Value {
     }
 }
 
-/// The final definitions returned by [`parse`](crate::parse).
+/// A mapping of case-sensitive variable names to [`Value`]s.
 ///
-/// Variable names are case-sensitive.
+/// [`parse`](crate::parse) returns the final definition of each name in the file.
 ///
 /// ```
-/// use astral_dotenv::{Value, parse};
+/// use astral_dotenv::{Env, Value, parse};
 ///
-/// let env = parse("FOO\nBAR=", Default::default())?;
+/// let env = parse("FOO\nBAR=", &Env::default(), Default::default())?;
 ///
 /// assert_eq!(env.get("FOO"), Some(&Value::Unassigned));
 /// assert_eq!(env.get("BAR").and_then(Value::as_str), Some(""));
@@ -40,13 +44,40 @@ pub struct Env {
 }
 
 impl Env {
+    /// Takes a snapshot of the current process's environment.
+    ///
+    /// This includes names that can't be referenced in a dotenv file.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`FromStdError`] if any name or value isn't valid Unicode.
+    pub fn from_std() -> Result<Self, FromStdError> {
+        Self::from_vars(std::env::vars_os())
+    }
+
+    fn from_vars(
+        vars: impl IntoIterator<Item = (OsString, OsString)>,
+    ) -> Result<Self, FromStdError> {
+        vars.into_iter()
+            .map(|(name, value)| {
+                let name = name
+                    .into_string()
+                    .map_err(|_| FromStdError::NonUnicodeName)?;
+                let value = value
+                    .into_string()
+                    .map_err(|_| FromStdError::NonUnicodeValue)?;
+                Ok((name, Value::Assigned(value)))
+            })
+            .collect()
+    }
+
     /// Returns the number of distinct names, including unassigned variables.
     #[must_use]
     pub fn len(&self) -> usize {
         self.entries.len()
     }
 
-    /// Returns `true` if the file contains no definitions.
+    /// Returns `true` if the environment contains no definitions.
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
@@ -68,6 +99,26 @@ impl Env {
             *current = value;
         } else {
             self.entries.insert(name.to_owned(), value);
+        }
+    }
+}
+
+/// Collects definitions into an [`Env`]. The last definition of each name wins.
+///
+/// ```
+/// use astral_dotenv::{Env, Value, parse};
+///
+/// let ambient = Env::from_iter([("HOME".to_owned(), Value::Assigned("/tmp".to_owned()))]);
+/// let env = parse("CACHE=$HOME/cache", &ambient, Default::default())?;
+///
+/// assert_eq!(env.get("CACHE").and_then(Value::as_str), Some("/tmp/cache"));
+/// assert_eq!(env.get("HOME"), None);
+/// # Ok::<(), astral_dotenv::ParseError>(())
+/// ```
+impl FromIterator<(String, Value)> for Env {
+    fn from_iter<T: IntoIterator<Item = (String, Value)>>(iter: T) -> Self {
+        Self {
+            entries: iter.into_iter().collect(),
         }
     }
 }
@@ -128,14 +179,92 @@ impl IntoIterator for Env {
 
 #[cfg(test)]
 mod tests {
-    use insta::assert_compact_debug_snapshot;
+    use std::collections::HashMap;
+    use std::ffi::OsString;
 
-    use super::Value;
+    use insta::assert_compact_debug_snapshot;
+    #[cfg(any(unix, windows))]
+    use test_case::test_case;
+
+    use super::{Env, Value};
+    #[cfg(any(unix, windows))]
+    use crate::FromStdError;
     use crate::parse;
 
     #[test]
+    fn from_std_captures_the_process_environment() {
+        let vars: Vec<_> = std::env::vars_os().collect();
+        let expected: Option<HashMap<_, _>> = vars
+            .iter()
+            .map(|(name, value)| name.to_str().zip(value.to_str()))
+            .collect();
+        let snapshot = Env::from_std();
+        let actual = snapshot.as_ref().ok().map(|env| {
+            env.iter()
+                .map(|(name, value)| (name, value.as_str().unwrap()))
+                .collect::<HashMap<_, _>>()
+        });
+
+        // Don't print environment values on failure.
+        assert!(actual == expected);
+    }
+
+    #[test]
+    fn process_variables_are_kept_verbatim() {
+        let env = Env::from_vars([
+            ("ProgramFiles(x86)".into(), "$HOME\\bin".into()),
+            ("CAFÉ".into(), OsString::new()),
+        ])
+        .unwrap();
+
+        assert_eq!(
+            env.get("ProgramFiles(x86)").and_then(Value::as_str),
+            Some("$HOME\\bin")
+        );
+        assert_eq!(env.get("CAFÉ").and_then(Value::as_str), Some(""));
+    }
+
+    #[cfg(unix)]
+    fn non_unicode() -> OsString {
+        use std::os::unix::ffi::OsStringExt;
+
+        OsString::from_vec(vec![0xff])
+    }
+
+    #[cfg(windows)]
+    fn non_unicode() -> OsString {
+        use std::os::windows::ffi::OsStringExt;
+
+        OsString::from_wide(&[0xd800])
+    }
+
+    #[cfg(any(unix, windows))]
+    #[test_case(non_unicode(), "secret".into(), FromStdError::NonUnicodeName
+        => "environment variable name is not valid Unicode"; "name")]
+    #[test_case("TOKEN".into(), non_unicode(), FromStdError::NonUnicodeValue
+        => "environment variable value is not valid Unicode"; "value")]
+    fn non_unicode_process_variable(
+        name: OsString,
+        value: OsString,
+        expected: FromStdError,
+    ) -> String {
+        let error = Env::from_vars([("VALID".into(), "ok".into()), (name, value)]).unwrap_err();
+        assert_eq!(error, expected);
+        error.to_string()
+    }
+
+    #[test]
+    fn collecting_keeps_the_last_definition() {
+        let env = Env::from_iter([
+            ("A".to_owned(), Value::Assigned("first".to_owned())),
+            ("A".to_owned(), Value::Unassigned),
+        ]);
+        assert_eq!(env.get("A"), Some(&Value::Unassigned));
+    }
+
+    #[test]
     fn unassigned_names_count_as_definitions() {
-        let env = parse("FOO", Default::default()).unwrap();
+        let env = parse("FOO", &Env::default(), Default::default()).unwrap();
         assert!(!env.is_empty());
         assert_eq!(env.get("FOO").map(Value::as_str), Some(None));
         assert_eq!(env.get("foo"), None);
@@ -143,7 +272,7 @@ mod tests {
 
     #[test]
     fn iteration_yields_each_final_definition_once() {
-        let env = parse("Z=one\nA\nZ=two\nB=", Default::default()).unwrap();
+        let env = parse("Z=one\nA\nZ=two\nB=", &Env::default(), Default::default()).unwrap();
         let mut borrowed: Vec<_> = (&env)
             .into_iter()
             .map(|(name, value)| (name.to_owned(), value.clone()))

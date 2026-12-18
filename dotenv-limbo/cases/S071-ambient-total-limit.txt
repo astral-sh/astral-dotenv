@@ -1,0 +1,11 @@
++++
+description = "Expanding `$A` in `B` and again in `C` exceeds the three-byte total."
+max_total_bytes = 3
+expected = "FAILURE"
+
+[ambient]
+A = "ab"
++++
+
+B=$A
+C=$A

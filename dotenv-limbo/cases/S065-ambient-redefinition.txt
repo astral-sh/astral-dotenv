@@ -1,0 +1,15 @@
++++
+description = "`PATH=$PATH:/bin` appends to the ambient `PATH`. Later references see the new value."
+
+[ambient]
+PATH = "/usr/bin"
+
+[expected]
+BEFORE = "/usr/bin"
+PATH = "/usr/bin:/bin"
+AFTER = "/usr/bin:/bin"
++++
+
+BEFORE=$PATH
+PATH=$PATH:/bin
+AFTER=$PATH

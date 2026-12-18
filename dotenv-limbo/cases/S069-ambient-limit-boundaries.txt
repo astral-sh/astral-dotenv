@@ -1,0 +1,16 @@
++++
+description = "Each expansion of `$A` contributes two bytes. The unused ambient value counts towards neither limit."
+max_value_bytes = 2
+max_total_bytes = 4
+
+[ambient]
+A = "é"
+UNUSED = "oversized"
+
+[expected]
+B = "é"
+C = "é"
++++
+
+B=$A
+C=$A

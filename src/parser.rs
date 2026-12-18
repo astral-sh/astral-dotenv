@@ -2,7 +2,7 @@ use std::ops::Range;
 
 use crate::{Env, ParseError, ParseErrorKind as Kind, ParseOptions, UndefinedVariables, Value};
 
-pub(crate) fn parse(data: &[u8], options: ParseOptions) -> Result<Env, ParseError> {
+pub(crate) fn parse(data: &[u8], ambient: &Env, options: ParseOptions) -> Result<Env, ParseError> {
     let source = str::from_utf8(data).map_err(|error| {
         let start = error.valid_up_to();
         let end = error.error_len().map_or(data.len(), |len| start + len);
@@ -13,6 +13,7 @@ pub(crate) fn parse(data: &[u8], options: ParseOptions) -> Result<Env, ParseErro
     let mut parser = Parser {
         source,
         pos: 0,
+        ambient,
         env: Env::default(),
         remaining_total: options.max_total_bytes,
         options,
@@ -34,6 +35,7 @@ pub(crate) fn parse(data: &[u8], options: ParseOptions) -> Result<Env, ParseErro
 struct Parser<'a> {
     source: &'a str,
     pos: usize,
+    ambient: &'a Env,
     env: Env,
     remaining_total: usize,
     options: ParseOptions,
@@ -200,7 +202,9 @@ impl<'a> Parser<'a> {
                 (_, None) => return Err(self.error(Kind::UnterminatedQuote, start..self.pos)),
                 (_, Some(b'$')) => {
                     let name = self.reference()?;
-                    match self.env.get(name).and_then(Value::as_str) {
+                    // An unassigned name in the file masks its ambient value.
+                    let value = self.env.get(name).or_else(|| self.ambient.get(name));
+                    match value.and_then(Value::as_str) {
                         Some(value) => value,
                         None if self.options.undefined_variables == UndefinedVariables::Empty => "",
                         None => return Err(self.error(Kind::UndefinedVariable, at..self.pos)),

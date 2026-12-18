@@ -38,20 +38,28 @@ description = """
 Ensures that multi-line double-quoted strings preserve their internal newline.
 """
 
+[ambient]
+HOME = "/tmp"
+
 [expected]
 FOO = "foo"
 NEWLINE = "new\nline"
+MOTTO = "/tmp sweet /tmp"
 +++
 
 FOO=foo
 NEWLINE="new
 line"
+MOTTO="$HOME sweet $HOME"
 ```
 
-In `[expected]`, `FOO = { unassigned = true }` corresponds to `FOO` in the
+The optional `[ambient]` table supplies ambient definitions for evaluation.
+If omitted, the ambient environment is empty.
+
+In both `[ambient]` and `[expected]`, `FOO = { unassigned = true }` corresponds to `FOO` in the
 dotenv body, while `FOO = ""` corresponds to `FOO=`.
 
-To record a failure instead, use a scalar `expected = "FAILURE"`.
+To record a failure instead, use a scalar `expected = "FAILURE"` before any tables.
 
 `X` testcases list the extensions they require in the frontmatter, e.g.
 `extensions = ["lax-assignment", "undefined-variables"]`.

@@ -1,0 +1,13 @@
++++
+description = "Only `URL` appears in the output. `$host` and `${HOST}` refer to distinct ambient variables."
+
+[ambient]
+host = "local"
+HOST = "example.org"
+EMPTY = ""
+
+[expected]
+URL = "local://example.org/"
++++
+
+URL=$host://${HOST}/$EMPTY
